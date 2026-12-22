@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Profile & Order History | FOODZO</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+<!-- Header -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="brand-logo">
+          <div class="logo-icon">🍽️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Guest Profile</span>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="../index.html" class="nav-link">Home</a>
+          <a href="menu.html" class="nav-link">Digital Menu</a>
+          <a href="qr-tables.html" class="nav-link">Dine-In QR Codes</a>
+          <a href="order-tracking.html" class="nav-link">Order Tracker</a>
+          <a href="admin.html" class="nav-link">Admin Suite</a>
+          <a href="kitchen.html" class="nav-link">Kitchen Display</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div id="nav-user-slot"></div>
+          <button class="btn btn-outline btn-sm" onclick="handleLogout()">Sign Out</button>
+          <button class="mobile-toggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section-padding">
+    <div class="container">
+      
+      <div class="checkout-grid">
+        <!-- Left: Profile Summary & Past Orders -->
+        <div>
+          <!-- Profile Badge Header -->
+          <div class="form-card" style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+            <div style="width:72px; height:72px; border-radius:50%; background:var(--primary-orange); color:white; display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:800;" id="user-avatar-initials">
+              R
+            </div>
+            <div style="flex:1;">
+              <h1 style="font-family:var(--font-serif); font-size:1.8rem; margin:0;" id="user-display-name">Rahul Sharma</h1>
+              <div style="color:var(--text-muted); font-size:0.9rem; margin-top:2px;" id="user-display-email">rahul.s@example.in &bull; +91 98765 43210</div>
+              <div style="font-size:0.8rem; color:var(--accent-gold-dark); font-weight:700; margin-top:4px;">
+                ⭐ FOODZO Shahi Gold Diner &bull; 420 Loyalty Points
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="handleLogout()">Log Out</button>
+          </div>
+
+          <!-- Order History Table -->
+          <div class="form-card">
+            <h2 style="font-family:var(--font-serif); font-size:1.4rem; margin-bottom:16px;">Past & Active Orders</h2>
+            
+            <div id="user-orders-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Current Dining Session & Preferences -->
+        <div>
+          <div class="order-summary-box">
+            <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:14px;">Active Dining Session</h3>
+
+            <div id="profile-table-status-box" style="background:var(--bg-cream); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; margin-bottom:20px;">
+              <div style="font-size:0.8rem; color:var(--text-muted);">CURRENT TABLE BINDING</div>
+              <div style="font-size:1.3rem; font-weight:800; color:var(--text-charcoal); margin:4px 0;" id="profile-bound-table">No Active Table</div>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Orders made during this session will be routed to this table.</p>
+              <a href="qr-tables.html" class="btn btn-outline btn-sm" style="width:100%;">Change / Scan Table</a>
+            </div>
+
+            <h4 style="font-size:1rem; font-weight:700; margin-bottom:12px;">Saved Dining Preferences</h4>
+            <ul style="font-size:0.88rem; color:var(--text-muted); line-height:1.8; margin-bottom:20px;">
+              <li>🌱 <strong>Dietary:</strong> All items (Veg & Non-Veg)</li>
+              <li>🌶️ <strong>Spice Level:</strong> Medium Desi Spiced</li>
+              <li>📍 <strong>Preferred Area:</strong> Courtyard & Royal Baithak</li>
+            </ul>
+
+            <a href="menu.html" class="btn btn-primary" style="width:100%;">
+              <span>Start New Order</span> ➔
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 FOODZO Smart Dining System. Profile & History Hub (₹ INR).</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProfileData();
+    });
+
+    function loadProfileData() {
+      let user = FoodzoDB.getCurrentUser();
+      if (!user) {
+        user = {
+          name: 'Rahul Sharma',
+          email: 'rahul.s@example.in',
+          phone: '+91 98765 43210',
+          role: 'guest'
+        };
+        FoodzoDB.setCurrentUser(user);
+      }
+
+      document.getElementById('user-display-name').textContent = user.name;
+      document.getElementById('user-display-email').textContent = `${user.email} &bull; ${user.phone || '+91 98765 43210'}`;
+      document.getElementById('user-avatar-initials').textContent = user.name.charAt(0).toUpperCase();
+
+      const currentTable = FoodzoDB.getTableSession();
+      const tableBox = document.getElementById('profile-bound-table');
+      if (currentTable) {
+        tableBox.textContent = `Table ${currentTable} (Active)`;
+        tableBox.style.color = 'var(--primary-orange)';
+      } else {
+        tableBox.textContent = 'None (Takeaway Mode)';
+      }
+
+      const orders = FoodzoDB.getOrders();
+      const container = document.getElementById('user-orders-container');
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">No orders placed yet.</p>';
+        return;
+      }
+
+      container.innerHTML = orders.map(o => `
+        <div style="border:1px solid var(--border-light); border-radius:var(--radius-md); padding:16px; margin-bottom:14px; background:var(--bg-cream-light);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <strong style="font-size:1.1rem; color:var(--text-charcoal);">#${o.orderId}</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted); margin-left:8px;">
+                ${new Date(o.createdAt).toLocaleDateString()} at ${new Date(o.createdAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}
+              </span>
+            </div>
+            <span style="font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; background:${getStatusColor(o.status)}; color:white;">
+              ${o.status}
+            </span>
+          </div>
+
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
+            <strong>Type:</strong> ${o.orderType} ${o.tableNumber ? `(Table ${o.tableNumber})` : ''} &bull; 
+            <strong>Items:</strong> ${(o.items || []).map(i => `${i.quantity}x ${i.name}`).join(', ')}
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border-color); padding-top:10px;">
+            <div style="font-weight:800; font-size:1.05rem; color:var(--primary-orange);">₹${o.total}</div>
+            <a href="order-tracking.html?id=${o.orderId}" class="btn btn-outline btn-sm" style="padding:4px 10px; font-size:0.75rem;">
+              Track Live Status ➔
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getStatusColor(status) {
+      if (status === 'Pending') return '#E09F3E';
+      if (status === 'Preparing') return '#FF6B35';
+      if (status === 'Ready') return '#2A9D8F';
+      return '#588157';
+    }
+
+    function handleLogout() {
+      FoodzoDB.logout();
+      showToast('Logged out of session.');
+      setTimeout(() => {
+        window.location.href = '../index.html';
+      }, 500);
+    }
+    window.handleLogout = handleLogout;
+  </script>
+</body>
+</html>

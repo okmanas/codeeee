@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed! | FOODZO Smart Ordering</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+<!-- Header -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="brand-logo">
+          <div class="logo-icon">🍽️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Order Success</span>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="../index.html" class="nav-link">Home</a>
+          <a href="menu.html" class="nav-link">Digital Menu</a>
+          <a href="qr-tables.html" class="nav-link">Dine-In QR Codes</a>
+          <a href="order-tracking.html" class="nav-link">Order Tracker</a>
+          <a href="admin.html" class="nav-link">Admin Suite</a>
+          <a href="kitchen.html" class="nav-link">Kitchen Display</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="menu.html" class="btn btn-outline btn-sm">Menu</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section-padding">
+    <div class="container-sm">
+      
+      <!-- Wizard completed -->
+      <div class="step-wizard" style="max-width:550px; margin:0 auto 36px;">
+        <div class="wizard-step completed">
+          <div class="circle">✓</div>
+          <span class="label">Cart</span>
+        </div>
+        <div class="wizard-step completed">
+          <div class="circle">✓</div>
+          <span class="label">Details</span>
+        </div>
+        <div class="wizard-step completed">
+          <div class="circle">✓</div>
+          <span class="label">Success</span>
+        </div>
+      </div>
+
+      <div class="form-card" style="text-align:center; padding:50px 30px;">
+        <div style="width:80px; height:80px; background:var(--accent-green-bg); color:var(--accent-green); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.8rem; margin:0 auto 20px;">
+          ✓
+        </div>
+
+        <span style="font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--primary-orange);">
+          Kitchen Ticket Transmitted
+        </span>
+        <h1 style="font-family:var(--font-serif); font-size:2.4rem; color:var(--text-charcoal); margin:8px 0 14px;">
+          Order Confirmed! Aapka Khana Jaldi Aayega!
+        </h1>
+        <p style="color:var(--text-muted); font-size:1.05rem; max-width:520px; margin:0 auto 30px;">
+          Thank you for ordering at FOODZO. Your order is registered in our kitchen queue and our chefs are cooking fresh food for you.
+        </p>
+
+        <!-- Order Summary Highlight Card -->
+        <div style="background:var(--bg-cream); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:24px; text-align:left; max-width:580px; margin:0 auto 30px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+            <div>
+              <span style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase;">Order ID</span>
+              <div style="font-size:1.3rem; font-weight:800; color:var(--text-charcoal);" id="conf-order-id">FZ-XXXX</div>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase;">Dining Mode</span>
+              <div style="font-size:1.1rem; font-weight:700; color:var(--primary-orange);" id="conf-order-type">Dine-In Table 04</div>
+            </div>
+          </div>
+
+          <div id="conf-items-summary" style="margin-bottom:16px;">
+            <!-- Render items -->
+          </div>
+
+          <div style="border-top:1px solid var(--border-color); padding-top:12px; display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800;">
+            <span>Total Amount Paid (Simulated):</span>
+            <span style="color:var(--primary-orange);" id="conf-total-price">₹0</span>
+          </div>
+        </div>
+
+        <!-- Call to actions -->
+        <div style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap;">
+          <a href="#" id="track-order-link" class="btn btn-primary" style="padding:14px 28px;">
+            <span>📍 Live Kitchen Status Tracker</span> ➔
+          </a>
+          <a href="kitchen.html" class="btn btn-outline" style="padding:14px 28px;">
+            👨‍🍳 View on Kitchen Display (KDS)
+          </a>
+          <a href="menu.html" class="btn btn-dark" style="padding:14px 28px;">
+            Order More Items
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 FOODZO Smart Dining System. Order Confirmation (₹ INR).</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get('id');
+      const orders = FoodzoDB.getOrders();
+      const currentOrder = orders.find(o => o.orderId === orderId) || orders[0];
+
+      if (currentOrder) {
+        document.getElementById('conf-order-id').textContent = currentOrder.orderId;
+        const typeStr = currentOrder.orderType === 'Dine-In' ? `Dine-In (Table ${currentOrder.tableNumber})` : 'Takeaway Counter';
+        document.getElementById('conf-order-type').textContent = typeStr;
+        document.getElementById('conf-total-price').textContent = `₹${currentOrder.total}`;
+        
+        document.getElementById('track-order-link').href = `order-tracking.html?id=${currentOrder.orderId}`;
+
+        const itemsBox = document.getElementById('conf-items-summary');
+        itemsBox.innerHTML = (currentOrder.items || []).map(i => `
+          <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:6px;">
+            <span>${i.quantity}x ${i.name}</span>
+            <strong>₹${(i.price * i.quantity)}</strong>
+          </div>
+        `).join('');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Menu | FOODZO Smart Ordering</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<!-- Dine-in Active Table Session Indicator -->
+  <div id="table-active-banner" class="dine-in-active-banner hidden">
+    <div>
+      <span>🍽️ Dining at</span>
+      <span class="table-tag" id="banner-table-number">Table --</span>
+      <span style="font-size:0.78rem; opacity:0.9; margin-left: 8px;">(Items will be served directly to this table)</span>
+    </div>
+    <button class="clear-table-btn" id="banner-clear-table">Switch to Takeaway</button>
+  </div>
+
+  <!-- Header: Customer Clean Navbar -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="brand-logo">
+          <div class="logo-icon">🍽️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Digital Menu</span>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="../index.html" class="nav-link">Home</a>
+          <a href="menu.html" class="nav-link active">Digital Menu</a>
+          <a href="qr-tables.html" class="nav-link">Dine-In QR Codes</a>
+          <a href="order-tracking.html" class="nav-link">Order Tracker</a>
+          <div id="nav-staff-slot" style="display:inline-flex;"></div>
+        </nav>
+
+        <div class="nav-actions">
+          <div id="nav-user-slot"></div>
+          
+          <a href="cart.html" class="btn-icon" title="View Cart">
+            🛒
+            <span class="badge-counter cart-count-badge" style="display:none;">0</span>
+          </a>
+
+          <a href="cart.html" class="btn btn-primary btn-sm">Checkout</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section-padding">
+    <div class="container">
+      <!-- Title & Hero Info -->
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px; margin-bottom:30px;">
+        <div>
+          <span class="section-sub">Indian Culinary Collection</span>
+          <h1 class="section-title">Artisan Digital Menu</h1>
+          <p class="section-desc" style="margin-top:6px;">
+            Filter by dietary preference, price budget (₹), preparation time and signature specialties.
+          </p>
+        </div>
+        <div id="active-dine-in-pill-notice" style="display:none; background:var(--accent-green-bg); border:1.5px solid var(--accent-green); padding:10px 18px; border-radius:var(--radius-md); font-weight:600; color:var(--accent-green);">
+          <span>📍 Linked to: <strong id="menu-table-display">Table --</strong></span>
+        </div>
+      </div>
+
+      <!-- Category Filter Carousel / Bar -->
+      <div class="category-filter-bar" id="category-filter-container">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Advanced Filter & Search Controls -->
+      <div class="filter-control-panel">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="food-search-input" placeholder="Search dishes, thali, paneer, butter chicken, biryani, lassi...">
+        </div>
+
+        <div class="select-filter-wrap">
+          <select id="diet-filter-select">
+            <option value="all">All Diets (Veg & Non-Veg)</option>
+            <option value="Veg">Vegetarian Only (Shakahari) 🌱</option>
+            <option value="Non-Veg">Non-Vegetarian 🍗</option>
+          </select>
+        </div>
+
+        <div class="select-filter-wrap">
+          <select id="budget-filter-select">
+            <option value="all">All Budgets (₹)</option>
+            <option value="under150">Under ₹150 (Pocket Friendly)</option>
+            <option value="150to300">₹150 - ₹300 (Regular & Gravies)</option>
+            <option value="over300">₹300+ (Royal Thali & Biryani)</option>
+          </select>
+        </div>
+
+        <div class="select-filter-wrap">
+          <select id="sort-select">
+            <option value="recommended">Sort: Smart Recommended</option>
+            <option value="price-asc">Price: Low to High (₹)</option>
+            <option value="price-desc">Price: High to Low (₹)</option>
+            <option value="prep-asc">Fastest Prep Time ⏱️</option>
+            <option value="rating-desc">Highest Rated ⭐</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Results Count Bar -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; font-size:0.9rem; color:var(--text-muted);">
+        <span id="results-count">Showing all dishes</span>
+        <button id="reset-filters-btn" class="btn btn-outline btn-sm" style="padding:4px 12px; font-size:0.8rem; display:none;">Clear All Filters</button>
+      </div>
+
+      <!-- Food Menu Grid -->
+      <div class="food-grid" id="menu-items-grid">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="no-results-state" style="display:none; text-align:center; padding:60px 20px; background:white; border-radius:var(--radius-lg); border:1px dashed var(--border-color); margin-top:20px;">
+        <div style="font-size:3rem; margin-bottom:12px;">🍛</div>
+        <h3 style="font-size:1.4rem; color:var(--text-charcoal); margin-bottom:8px;">No matching culinary creations found</h3>
+        <p style="color:var(--text-muted); max-width:400px; margin:0 auto 20px;">Try adjusting your keywords, budget filter or dietary preference.</p>
+        <button class="btn btn-primary btn-sm" onclick="resetAllFilters()">Reset All Filters</button>
+      </div>
+
+      <!-- Rule-Based Smart Pairing Ribbon -->
+      <div class="recommend-ribbon" id="smart-recommendations-section" style="margin-top:60px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3 style="font-size:1.3rem; font-weight:700; color:var(--text-charcoal);">✨ Smart Recommendations For You</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-top:2px;">Handpicked by our culinary algorithm based on popularity and authentic preparation harmony.</p>
+          </div>
+          <span style="font-size:0.8rem; font-weight:700; background:var(--primary-orange); color:white; padding:4px 10px; border-radius:var(--radius-full);">AI Rule Match</span>
+        </div>
+        <div class="rec-grid" id="smart-recommendations-grid">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-logo" style="color:white;">
+            <div class="logo-icon">🍽️</div>
+            <div>FOODZO</div>
+          </div>
+          <p>Handcrafted Indian gourmet dishes, instant table QR ordering and live kitchen synchronization.</p>
+        </div>
+        <div>
+          <h4 class="footer-title">Guest Links</h4>
+          <ul class="footer-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="menu.html">Digital Menu</a></li>
+            <li><a href="cart.html">Shopping Cart</a></li>
+            <li><a href="qr-tables.html">Table QRs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-title">Customer Care</h4>
+          <ul class="footer-links">
+            <li><a href="login.html">Sign In / Account</a></li>
+            <li><a href="profile.html">Past Orders & Loyalty</a></li>
+            <li><a href="javascript:void(0)" onclick="openStaffModal()" style="color:#FFB703;">🔐 Staff & Kitchen Access</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-title">Kitchen Info</h4>
+          <p style="color: #9C9EAE; font-size: 0.9rem; line-height: 1.7;">
+            Estimated Kitchen Load: Normal (12-18 min prep)<br>
+            Direct Dine-In to Table 01-20 Active
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 FOODZO Smart Dining System. Contactless Menu (₹ INR).</div>
+        <a href="javascript:void(0)" onclick="openStaffModal()" style="color:#BBB; font-size:0.8rem;">Manager Portal PIN 🔐</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let selectedDiet = 'all';
+    let selectedBudget = 'all';
+    let selectedSort = 'recommended';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const currentTable = FoodzoDB.getTableSession();
+      if (currentTable) {
+        const notice = document.getElementById('active-dine-in-pill-notice');
+        const display = document.getElementById('menu-table-display');
+        if (notice && display) {
+          notice.style.display = 'block';
+          display.textContent = `Table ${currentTable}`;
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('cat')) {
+        activeCategory = params.get('cat');
+      }
+
+      renderCategoryPills();
+      setupEventListeners();
+      filterAndRenderMenu();
+      renderSmartRecommendations();
+    });
+
+    function renderCategoryPills() {
+      const container = document.getElementById('category-filter-container');
+      const cats = FoodzoDB.getCategories();
+      container.innerHTML = cats.map(cat => `
+        <button class="cat-pill ${cat.id === activeCategory ? 'active' : ''}" onclick="selectCategory('${cat.id}')">
+          <span>${cat.icon}</span> <span>${cat.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategoryPills();
+      filterAndRenderMenu();
+    }
+
+    function setupEventListeners() {
+      const searchInput = document.getElementById('food-search-input');
+      const dietSelect = document.getElementById('diet-filter-select');
+      const budgetSelect = document.getElementById('budget-filter-select');
+      const sortSelect = document.getElementById('sort-select');
+      const resetBtn = document.getElementById('reset-filters-btn');
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        filterAndRenderMenu();
+      });
+
+      dietSelect.addEventListener('change', (e) => {
+        selectedDiet = e.target.value;
+        filterAndRenderMenu();
+      });
+
+      budgetSelect.addEventListener('change', (e) => {
+        selectedBudget = e.target.value;
+        filterAndRenderMenu();
+      });
+
+      sortSelect.addEventListener('change', (e) => {
+        selectedSort = e.target.value;
+        filterAndRenderMenu();
+      });
+
+      resetBtn.addEventListener('click', resetAllFilters);
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'all';
+      searchQuery = '';
+      selectedDiet = 'all';
+      selectedBudget = 'all';
+      selectedSort = 'recommended';
+
+      document.getElementById('food-search-input').value = '';
+      document.getElementById('diet-filter-select').value = 'all';
+      document.getElementById('budget-filter-select').value = 'all';
+      document.getElementById('sort-select').value = 'recommended';
+
+      renderCategoryPills();
+      filterAndRenderMenu();
+    }
+    window.resetAllFilters = resetAllFilters;
+
+    function filterAndRenderMenu() {
+      const allItems = FoodzoDB.getMenu();
+      const resetBtn = document.getElementById('reset-filters-btn');
+
+      const isFiltered = activeCategory !== 'all' || searchQuery !== '' || selectedDiet !== 'all' || selectedBudget !== 'all';
+      if (resetBtn) resetBtn.style.display = isFiltered ? 'inline-block' : 'none';
+
+      let filtered = allItems.filter(item => {
+        if (activeCategory !== 'all' && item.category !== activeCategory) {
+          return false;
+        }
+
+        if (searchQuery) {
+          const matchName = item.name.toLowerCase().includes(searchQuery);
+          const matchDesc = item.description.toLowerCase().includes(searchQuery);
+          const matchTags = (item.tags || []).some(t => t.toLowerCase().includes(searchQuery));
+          if (!matchName && !matchDesc && !matchTags) return false;
+        }
+
+        if (selectedDiet !== 'all') {
+          if (selectedDiet === 'Veg' && item.dietary !== 'Veg') return false;
+          if (selectedDiet === 'Non-Veg' && item.dietary !== 'Non-Veg') return false;
+        }
+
+        if (selectedBudget === 'under150' && item.price >= 150) return false;
+        if (selectedBudget === '150to300' && (item.price < 150 || item.price > 300)) return false;
+        if (selectedBudget === 'over300' && item.price <= 300) return false;
+
+        return true;
+      });
+
+      if (selectedSort === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (selectedSort === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (selectedSort === 'prep-asc') {
+        filtered.sort((a, b) => (a.prepMinutes || 15) - (b.prepMinutes || 15));
+      } else if (selectedSort === 'rating-desc') {
+        filtered.sort((a, b) => b.rating - a.rating);
+      }
+
+      const countEl = document.getElementById('results-count');
+      if (countEl) countEl.textContent = `Showing ${filtered.length} of ${allItems.length} dishes`;
+
+      const grid = document.getElementById('menu-items-grid');
+      const emptyState = document.getElementById('no-results-state');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.style.display = 'block';
+      } else {
+        emptyState.style.display = 'none';
+        grid.innerHTML = filtered.map(item => `
+          <div class="food-card" onclick="openFoodDetailModal('${item.id}')">
+            <div class="food-card-media">
+              <img src="${item.image}" alt="${item.name}" loading="lazy">
+              <div class="food-card-badges">
+                ${item.isChefSpecial ? '<span class="card-badge badge-special">Chef Special</span>' : ''}
+                ${item.isBestseller ? '<span class="card-badge badge-bestseller">Popular</span>' : ''}
+              </div>
+              <div class="${item.dietary === 'Veg' ? 'badge-diet-veg' : 'badge-diet-nonveg'}" title="${item.dietary}"></div>
+            </div>
+            <div class="food-card-body">
+              <div class="card-meta-row">
+                <span class="meta-rating">⭐ ${item.rating} (${item.reviewsCount})</span>
+                <span class="meta-prep-time">⏱️ ${item.prepTime}</span>
+              </div>
+              <h3 class="food-title">${item.name}</h3>
+              <p class="food-desc">${item.description}</p>
+              
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+                ${(item.tags || []).slice(0, 3).map(t => `<span style="font-size:0.75rem; background:var(--bg-cream); padding:3px 8px; border-radius:var(--radius-sm); color:var(--text-muted);">#${t}</span>`).join('')}
+              </div>
+
+              <div class="food-card-footer">
+                <div class="food-price"><span class="curr">₹</span>${item.price}</div>
+                <div class="card-action-btn-slot" data-item-id="${item.id}" data-btn-class="btn btn-primary btn-sm">
+                  ${renderCardActionButton(item.id, 'btn btn-primary btn-sm')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderSmartRecommendations() {
+      const currentCart = FoodzoDB.getCart();
+      const recs = FoodzoDB.getRecommendations(currentCart, 4);
+      const container = document.getElementById('smart-recommendations-grid');
+
+      if (!container) return;
+
+      container.innerHTML = recs.map(r => `
+        <div class="rec-mini-card" onclick="openFoodDetailModal('${r.id}')" style="cursor:pointer;">
+          <img src="${r.image}" alt="${r.name}">
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:0.92rem; line-height:1.2;">${r.name}</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">⏱️ ${r.prepTime} &bull; ⭐ ${r.rating}</div>
+            <div style="font-size:0.95rem; font-weight:800; color:var(--primary-orange); margin-top:4px;">₹${r.price}</div>
+          </div>
+          <div class="card-action-btn-slot" data-item-id="${r.id}" data-btn-class="btn btn-outline btn-sm">
+            ${renderCardActionButton(r.id, 'btn btn-outline btn-sm')}
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

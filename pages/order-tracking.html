@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Order Status Tracker | FOODZO Smart Ordering</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<!-- Header -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="brand-logo">
+          <div class="logo-icon">🍽️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Live Tracker</span>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="../index.html" class="nav-link">Home</a>
+          <a href="menu.html" class="nav-link">Digital Menu</a>
+          <a href="qr-tables.html" class="nav-link">Dine-In QR Codes</a>
+          <a href="order-tracking.html" class="nav-link active">Order Tracker</a>
+          <a href="admin.html" class="nav-link">Admin Suite</a>
+          <a href="kitchen.html" class="nav-link">Kitchen Display</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="kitchen.html" class="btn btn-outline btn-sm">👨‍🍳 Kitchen KDS</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section-padding">
+    <div class="container-sm">
+
+      <!-- Order Search Bar -->
+      <div style="background:var(--bg-white); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:20px; margin-bottom:30px; display:flex; gap:12px; align-items:center;">
+        <input type="text" id="track-id-input" placeholder="Enter Order ID (e.g. FZ-9821)..." class="form-input" style="flex:1;">
+        <button class="btn btn-primary btn-sm" onclick="searchOrderByInput()">Track Order</button>
+      </div>
+
+      <!-- Live Tracking Card -->
+      <div id="tracker-display-card">
+        <!-- Rendered via JS -->
+      </div>
+
+      <!-- Customer Info Card -->
+      <div style="background:var(--bg-white); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:24px; margin-top:30px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="width:44px; height:44px; border-radius:var(--radius-md); background:var(--primary-orange-light); color:var(--primary-orange); display:flex; align-items:center; justify-content:center; font-size:1.25rem; flex-shrink:0;">
+            <i class="fa-solid fa-fire-burner"></i>
+          </div>
+          <div>
+            <strong style="font-size:1rem; color:var(--text-charcoal);">Freshly Prepared in Our Kitchen</strong>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:3px;">Aapka order live track ho raha hai — jaise hi kitchen me dish ready hogi, status yahan automatically update ho jayega.</p>
+          </div>
+        </div>
+        <span style="font-size:0.75rem; background:var(--primary-orange-light); color:var(--primary-orange); padding:4px 12px; border-radius:var(--radius-full); font-weight:700;">Live Updates</span>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 FOODZO Smart Dining System. Live Order Tracker (₹ INR).</div>
+        <a href="kitchen.html" style="color:var(--primary-orange);">Open Chef Kitchen Board</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    let activeOrderId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      activeOrderId = params.get('id');
+
+      if (!activeOrderId) {
+        const orders = FoodzoDB.getOrders();
+        if (orders.length > 0) {
+          activeOrderId = orders[0].orderId;
+        }
+      }
+
+      renderTracker();
+      window.addEventListener('foodzo-orders-updated', renderTracker);
+    });
+
+    function searchOrderByInput() {
+      const input = document.getElementById('track-id-input');
+      const val = input.value.trim().toUpperCase();
+      if (!val) {
+        showToast('Please type an Order ID', 'warning');
+        return;
+      }
+      activeOrderId = val;
+      renderTracker();
+    }
+    window.searchOrderByInput = searchOrderByInput;
+
+    function renderTracker() {
+      const card = document.getElementById('tracker-display-card');
+      const order = FoodzoDB.getOrderById(activeOrderId);
+
+      if (!order) {
+        card.innerHTML = `
+          <div class="form-card" style="text-align:center; padding:50px;">
+            <div style="font-size:3rem; margin-bottom:12px;">🔍</div>
+            <h3 style="font-size:1.3rem;">Order Not Found</h3>
+            <p style="color:var(--text-muted); margin-top:8px;">No order exists with ID "${activeOrderId}". Please check the ID or place a new order.</p>
+            <a href="menu.html" class="btn btn-primary btn-sm" style="margin-top:20px;">Open Menu</a>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('track-id-input').value = order.orderId;
+
+      const statusMap = {
+        'Pending': { class: 'status-pending', icon: '<i class="fa-solid fa-hourglass-start"></i>', text: 'Order Sent to Kitchen', stepIndex: 1, desc: 'Your order has been received by the kitchen and is queued for preparation.' },
+        'Preparing': { class: 'status-preparing', icon: '<i class="fa-solid fa-fire-flame-curved"></i>', text: 'Chef Cooking Fresh', stepIndex: 2, desc: 'Chefs are currently preparing your delicious meal with fresh ingredients.' },
+        'Ready': { class: 'status-ready', icon: '<i class="fa-solid fa-bell"></i>', text: 'Food Ready on Pass', stepIndex: 3, desc: 'Food is plated and hot! The staff is bringing it to your table / counter.' },
+        'Served': { class: 'status-served', icon: '<i class="fa-solid fa-circle-check"></i>', text: 'Served / Enjoy Your Meal', stepIndex: 4, desc: 'Order has been successfully delivered. Thank you for dining with Foodzo!' }
+      };
+
+      const currMeta = statusMap[order.status] || { class: 'status-pending', icon: '<i class="fa-solid fa-clipboard-list"></i>', text: order.status, stepIndex: 1, desc: '' };
+      const isDineIn = order.orderType === 'Dine-In';
+      const stepIdx = currMeta.stepIndex;
+
+      // Calculate width percentage for step progress line: (stepIdx - 1) / 3 * 100%
+      const progressWidthPercent = ((stepIdx - 1) / 3) * 100;
+
+      card.innerHTML = `
+        <div class="tracking-hero">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+            <div>
+              <span class="tracking-status-badge ${currMeta.class}">
+                <span>${currMeta.icon}</span>
+                <span>${currMeta.text}</span>
+              </span>
+              <h2 style="font-family:var(--font-serif); font-size:2.2rem; margin-top:8px; letter-spacing:-0.5px;">Order #${order.orderId}</h2>
+              <div style="color:#B5B6C4; font-size:0.95rem; margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span><i class="fa-solid fa-user" style="margin-right:4px;"></i> <strong>${order.customerName}</strong></span>
+                <span>&bull;</span>
+                <span><i class="fa-regular fa-clock" style="margin-right:4px;"></i> Placed at ${new Date(order.createdAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</span>
+              </div>
+            </div>
+
+            <div style="text-align:right; background:rgba(255,255,255,0.08); padding:16px 22px; border-radius:var(--radius-lg); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.1);">
+              <span style="font-size:0.75rem; color:#A7A9BA; text-transform:uppercase; letter-spacing:1px; display:block; font-weight:700;">Dining Destination</span>
+              <div style="font-size:1.4rem; font-weight:800; color:var(--primary-orange); margin-top:2px;">
+                ${isDineIn ? `<i class="fa-solid fa-utensils" style="margin-right:6px; font-size:1.1rem;"></i>Table ${order.tableNumber}` : '<i class="fa-solid fa-bag-shopping" style="margin-right:6px; font-size:1.1rem;"></i>Takeaway Counter'}
+              </div>
+              <div style="font-size:0.8rem; color:#B5B6C4; margin-top:4px;">
+                <i class="fa-solid fa-stopwatch" style="margin-right:4px;"></i> Est. Prep: ~${order.estimatedPrepMins || 15} mins
+              </div>
+            </div>
+          </div>
+
+          <!-- Real Interactive Step Bar -->
+          <div class="live-tracker-steps">
+            <div class="live-step-progress-fill" style="width: calc(${progressWidthPercent}% * (100% - 60px) / 100);"></div>
+
+            <div class="live-step-node ${stepIdx > 1 ? 'completed' : stepIdx === 1 ? 'active' : ''}">
+              <div class="live-step-icon-bubble">${stepIdx > 1 ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-regular fa-clipboard"></i>'}</div>
+              <span class="live-step-title">1. Received</span>
+            </div>
+
+            <div class="live-step-node ${stepIdx > 2 ? 'completed' : stepIdx === 2 ? 'active' : ''}">
+              <div class="live-step-icon-bubble">${stepIdx > 2 ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-fire-burner"></i>'}</div>
+              <span class="live-step-title">2. Cooking</span>
+            </div>
+
+            <div class="live-step-node ${stepIdx > 3 ? 'completed' : stepIdx === 3 ? 'active' : ''}">
+              <div class="live-step-icon-bubble">${stepIdx > 3 ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-bell"></i>'}</div>
+              <span class="live-step-title">3. Ready</span>
+            </div>
+
+            <div class="live-step-node ${stepIdx === 4 ? 'completed' : ''}">
+              <div class="live-step-icon-bubble">${stepIdx === 4 ? '<i class="fa-solid fa-utensils"></i>' : '<i class="fa-solid fa-champagne-glasses"></i>'}</div>
+              <span class="live-step-title">4. Served</span>
+            </div>
+          </div>
+
+          <!-- Status Highlight Description Strip -->
+          <div style="background:rgba(255,255,255,0.06); border-radius:var(--radius-md); padding:12px 18px; margin-top:24px; font-size:0.9rem; color:#DDD; display:flex; align-items:center; gap:12px;">
+            <span style="font-size:1.1rem; color:var(--primary-orange);"><i class="fa-solid fa-bullhorn"></i></span>
+            <span>${currMeta.desc}</span>
+          </div>
+        </div>
+
+        <!-- Order Items Receipt Card -->
+        <div class="tracking-receipt-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+            <h3 style="font-size:1.25rem; font-weight:800; color:var(--text-charcoal); display:flex; align-items:center; gap:10px;">
+              <span><i class="fa-solid fa-receipt" style="color:var(--primary-orange);"></i> Order Items</span>
+              <span style="font-size:0.8rem; background:var(--bg-cream); color:var(--primary-orange); padding:2px 8px; border-radius:var(--radius-full);">
+                ${(order.items || []).length} dishes
+              </span>
+            </h3>
+            <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;"><i class="fa-regular fa-credit-card" style="margin-right:4px;"></i> Payment: ${order.paymentMethod}</span>
+          </div>
+
+          <div>
+            ${(order.items || []).map(i => `
+              <div class="tracking-item-row">
+                <div style="display:flex; align-items:center; gap:14px;">
+                  <div class="tracking-item-qty">${i.quantity}x</div>
+                  <div>
+                    <strong style="font-size:1.02rem; color:var(--text-charcoal);">${i.name}</strong>
+                    ${i.instructions ? `<div style="font-size:0.82rem; color:var(--primary-orange); margin-top:2px;"><i class="fa-solid fa-note-sticky" style="margin-right:4px;"></i> Special request: "${i.instructions}"</div>` : ''}
+                  </div>
+                </div>
+                <div style="font-weight:800; font-size:1.05rem; color:var(--text-charcoal);">₹${(i.price * i.quantity)}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div style="margin-top:20px; padding-top:16px; border-top:1.5px dashed var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <span style="font-size:0.85rem; color:var(--text-muted);">Total Paid Amount:</span>
+              <div style="font-size:1.6rem; font-weight:800; color:var(--primary-orange); line-height:1.1;">₹${order.total}</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="generateOrderBill()"><i class="fa-solid fa-file-invoice" style="margin-right:6px;"></i> Generate Bill</button>
+              <a href="menu.html" class="btn btn-outline btn-sm"><i class="fa-solid fa-plus" style="margin-right:6px;"></i> Order More</a>
+            </div>
+          </div>
+
+          <!-- Timeline Event Logs -->
+          <div style="margin-top:34px; border-top:1px solid var(--border-color); padding-top:24px;">
+            <h4 style="font-size:1.05rem; font-weight:700; margin-bottom:18px; color:var(--text-charcoal); display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-timeline" style="color:var(--primary-orange);"></i> Kitchen Timeline History
+            </h4>
+            <div class="timeline-track">
+              ${(order.timeline || []).map((ev, idx) => `
+                <div class="timeline-node ${idx === 0 ? 'active' : ''}">
+                  <div style="font-weight:700; font-size:0.95rem; color:var(--text-charcoal);">
+                    ${ev.status} 
+                    <span style="font-size:0.8rem; font-weight:500; color:var(--text-muted); margin-left:6px;"><i class="fa-regular fa-clock" style="font-size:0.75rem; margin-right:2px;"></i> ${ev.time}</span>
+                  </div>
+                  <div style="font-size:0.88rem; color:var(--text-muted); margin-top:2px;">${ev.note}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function simulateNextStatus(status) {
+      if (!activeOrderId) return;
+      FoodzoDB.updateOrderStatus(activeOrderId, status, `Status updated to ${status}`);
+      showToast(`Updated status to ${status}!`, 'info');
+      renderTracker();
+    }
+    window.simulateNextStatus = simulateNextStatus;
+
+    function generateOrderBill() {
+      const order = FoodzoDB.getOrderById(activeOrderId);
+      if (!order) {
+        showToast('No active order found to generate bill.', 'error');
+        return;
+      }
+
+      let modal = document.getElementById('bill-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'bill-modal';
+        modal.style.cssText = 'position:fixed; inset:0; background:rgba(15,15,20,0.65); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); z-index:1100; display:flex; align-items:center; justify-content:center; padding:16px;';
+        document.body.appendChild(modal);
+      }
+
+      const items = order.items || [];
+      const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const gst = Math.max(0, order.total - subtotal);
+
+      modal.innerHTML = `
+        <div id="printable-bill" style="background:#fff; border-radius:16px; max-width:440px; width:100%; padding:28px; box-shadow:0 20px 50px rgba(0,0,0,0.25); max-height:90vh; overflow-y:auto;">
+          <div style="text-align:center; border-bottom:1.5px dashed #ddd; padding-bottom:16px; margin-bottom:16px;">
+            <div style="font-size:1.5rem; font-weight:800; color:#FF6B35;">🍽️ FOODZO</div>
+            <div style="font-size:0.8rem; color:#666; margin-top:2px;">Smart Dining &amp; Kitchen Management</div>
+            <div style="font-size:0.85rem; font-weight:700; color:#222; margin-top:8px;">TAX INVOICE / ORDER BILL</div>
+          </div>
+
+          <div style="font-size:0.84rem; color:#444; display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:16px;">
+            <div><strong>Order ID:</strong> #${order.id}</div>
+            <div style="text-align:right;"><strong>Date:</strong> ${order.createdAt || new Date().toLocaleDateString()}</div>
+            <div><strong>Type:</strong> ${order.tableNumber ? 'Table ' + order.tableNumber : (order.orderType || 'Dine-In')}</div>
+            <div style="text-align:right;"><strong>Payment:</strong> ${order.paymentMethod || 'Paid'}</div>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; font-size:0.88rem; margin-bottom:16px;">
+            <thead>
+              <tr style="border-bottom:1px solid #ddd; color:#666; text-align:left;">
+                <th style="padding:6px 0;">Item</th>
+                <th style="padding:6px 0; text-align:center;">Qty</th>
+                <th style="padding:6px 0; text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(i => `
+                <tr style="border-bottom:1px solid #f2f2f2;">
+                  <td style="padding:8px 0; font-weight:600; color:#222;">${i.name}</td>
+                  <td style="padding:8px 0; text-align:center; color:#555;">${i.quantity}</td>
+                  <td style="padding:8px 0; text-align:right; font-weight:700; color:#222;">₹${i.price * i.quantity}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div style="border-top:1.5px dashed #ddd; padding-top:12px; font-size:0.9rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px; color:#555;">
+              <span>Subtotal</span>
+              <span>₹${subtotal}</span>
+            </div>
+            ${gst > 0 ? `
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px; color:#555;">
+                <span>Taxes &amp; Charges</span>
+                <span>₹${gst}</span>
+              </div>
+            ` : ''}
+            <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; color:#FF6B35; margin-top:8px; padding-top:8px; border-top:1px solid #eee;">
+              <span>Grand Total</span>
+              <span>₹${order.total}</span>
+            </div>
+          </div>
+
+          <div style="text-align:center; font-size:0.78rem; color:#888; margin-top:18px;">
+            Thank you for dining with FOODZO! Visit again.
+          </div>
+
+          <div class="no-print" style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="window.print()"><i class="fa-solid fa-print" style="margin-right:6px;"></i> Print / Save PDF</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('bill-modal').remove()">Close</button>
+          </div>
+        </div>
+      `;
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+      });
+    }
+    window.generateOrderBill = generateOrderBill;
+  </script>
+</body>
+</html>

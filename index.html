@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOODZO | Smart Food Ordering Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+  <!-- Dine-in Active Table Session Indicator -->
+  <div id="table-active-banner" class="dine-in-active-banner hidden">
+    <div>
+      <span>🍽️ Dining at</span>
+      <span class="table-tag" id="banner-table-number">Table --</span>
+      <span style="font-size:0.78rem; opacity:0.9; margin-left: 8px;">(Items will be served directly to this table)</span>
+    </div>
+    <button class="clear-table-btn" id="banner-clear-table">Switch to Takeaway</button>
+  </div>
+
+  <!-- Navigation Bar: Clean Customer Navbar (Staff Links only appear for logged in staff) -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="brand-logo">
+          <div class="logo-icon">🍽️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Smart Dining</span>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="index.html" class="nav-link active">Home</a>
+          <a href="pages/menu.html" class="nav-link">Digital Menu</a>
+          <a href="pages/qr-tables.html" class="nav-link">Dine-In QR Codes</a>
+          <a href="pages/order-tracking.html" class="nav-link">Order Tracker</a>
+          <!-- Dynamically populated if user is logged in as staff -->
+          <div id="nav-staff-slot" style="display:inline-flex;"></div>
+        </nav>
+
+        <div class="nav-actions">
+          <div id="nav-user-slot"></div>
+          
+          <a href="pages/cart.html" class="btn-icon" title="View Cart">
+            🛒
+            <span class="badge-counter cart-count-badge" style="display:none;">0</span>
+          </a>
+
+          <a href="pages/menu.html" class="btn btn-primary btn-sm">Order Online</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main>
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span class="pulse-dot"></span>
+              <span>Next-Gen Smart Dine-in & Delivery</span>
+            </div>
+            <h1 class="hero-title">
+              Your Favourite Food, Just a <span class="highlight">Scan Away!</span>
+            </h1>
+            <p class="hero-desc">
+              Explore a wide variety of delicious dishes, snacks, beverages and desserts. Choose what you love, place your order and enjoy fresh food right at your table.
+            </p>
+
+            <div class="hero-cta-group">
+              <a href="pages/menu.html" class="btn btn-primary">
+                <span>Explore Indian Delicacies</span> ➔
+              </a>
+              <a href="pages/qr-tables.html" class="btn btn-outline">
+                <span>📱 Scan Table QR (01-20)</span>
+              </a>
+            </div>
+
+            <div class="hero-stats">
+              <div class="hero-stat-item">
+                <h3>20+</h3>
+                <p>Smart Dine-in Tables</p>
+              </div>
+              <div class="hero-stat-item">
+                <h3>15 Min</h3>
+                <p>Average Prep Time</p>
+              </div>
+              <div class="hero-stat-item">
+                <h3>4.9 ★</h3>
+                <p>Authentic Desi Flavors</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-media-wrapper">
+            <div class="hero-main-img-card">
+              <!-- Hero Banner Image -->
+              <img src="https://images.openai.com/static-rsc-4/mYVILOUNKtaZH1GAdsmnzLqk8SBA2f4O-DV_lv1kTiAwv3B1_Re3O0RBDBXzXrwU6TORyipg981nV4Uzm04rRJsHLTntd-e4Tx2UjQXOQeASgFu7yIPozKozUdiPHIRsnQNwXGJ_XABfsvF9h9eVJlc_oOXySxx6jj5baI8WR_vVC1KXReQe715VvYuczMnS?purpose=fullsize" alt="Authentic Gourmet Food Spread">
+            </div>
+
+            <div class="floating-card-qr">
+              <div style="font-size: 2rem;">📲</div>
+              <div>
+                <strong style="font-size: 0.95rem; display:block;">Smart QR Table Flow</strong>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Instant dine-in ordering without waiting</span>
+              </div>
+            </div>
+
+            <div class="floating-card-rating">
+              <span style="color: #FFB703; font-size:1.2rem;">★★★★★</span>
+              <div>
+                <strong style="font-size: 0.85rem; display:block;">Authentic Taste</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Desi Ghee & Fresh Spices</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dine-in Table Simulator Strip -->
+    <section class="container">
+      <div class="qr-dine-in-bar">
+        <div class="qr-dine-in-info">
+          <div class="icon-box">🪑</div>
+          <div>
+            <h3 style="font-size: 1.2rem; color: var(--text-charcoal); font-weight:700;">Visiting Foodzo Today? Choose Your Table</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 2px;">
+              Simulate scanning a physical QR code at Table 01-20 or order online directly.
+            </p>
+          </div>
+        </div>
+        <div class="table-quick-select">
+          <select id="home-table-select">
+            <option value="">Select Table (01 - 20)...</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="btn-activate-table">Simulate Scan QR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chef's Signature Bestsellers Section -->
+    <section class="section-padding">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-sub">Culinary Highlights</span>
+          <h2 class="section-title">Today's Chef Recommendations & Best Sellers</h2>
+          <p class="section-desc">Handcrafted with pure desi ghee, fresh spices, and farm-fresh ingredients. Prepared hot to order.</p>
+        </div>
+
+        <div class="food-grid" id="homepage-bestsellers-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div style="text-align: center; margin-top: 50px;">
+          <a href="pages/menu.html" class="btn btn-outline" style="padding: 14px 36px;">
+            <span>Browse Full Digital Menu (Thalis, Biryanis, Starters)</span> ➔
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Pillars -->
+    <section class="section-padding" style="background: var(--bg-surface); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-sub">Smart Experience</span>
+          <h2 class="section-title">Why FOODZO Transforms Modern Dining</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+          <div style="background: var(--bg-cream); padding: 32px; border-radius: var(--radius-lg); border: 1px solid var(--border-light);">
+            <div style="font-size: 2.2rem; margin-bottom: 16px;">⚡</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 10px;">Contactless Dine-In</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+              Unique table-specific QR codes automatically link your order to Table 01 through Table 20. Orders flow directly to the kitchen without waitstaff delays.
+            </p>
+          </div>
+
+          <div style="background: var(--bg-cream); padding: 32px; border-radius: var(--radius-lg); border: 1px solid var(--border-light);">
+            <div style="font-size: 2.2rem; margin-bottom: 16px;">👨‍🍳</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 10px;">Live Kitchen Display (KDS)</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+              Watch your dish move through Pending, Preparing, Ready and Served states with real-time countdowns and estimated preparation times.
+            </p>
+          </div>
+
+          <div style="background: var(--bg-cream); padding: 32px; border-radius: var(--radius-lg); border: 1px solid var(--border-light);">
+            <div style="font-size: 2.2rem; margin-bottom: 16px;">🧠</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 10px;">Smart Pairing Engine</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+              Rule-based intelligent recommendations that pair thick Amritsari kulhad lassi with spicy biryani, and suggest warm gulab jamuns automatically.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer with Discreet Staff Portal Lock Button -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-logo" style="color:white;">
+            <div class="logo-icon">🍽️</div>
+            <div>FOODZO</div>
+          </div>
+          <p>
+            FOODZO Smart Food Ordering Management System. Handcrafted delicacies, instant table QR ordering and live kitchen synchronization.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Guest Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="pages/menu.html">Digital Menu</a></li>
+            <li><a href="pages/cart.html">View Cart</a></li>
+            <li><a href="pages/order-tracking.html">Track Order</a></li>
+            <li><a href="pages/qr-tables.html">Table QR Codes</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Customer Care</h4>
+          <ul class="footer-links">
+            <li><a href="pages/login.html">Guest Account / Sign In</a></li>
+            <li><a href="pages/profile.html">Past Orders & Loyalty</a></li>
+            <li><a href="javascript:void(0)" onclick="openStaffModal()" style="color:#FFB703;">🔐 Staff & Kitchen Access</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Hours & Location</h4>
+          <p style="color: #9C9EAE; font-size: 0.9rem; line-height: 1.7;">
+            📍 Grand Trunk Heritage Lane, Connaught Hub<br>
+            ⏰ Mon - Sun: 11:30 AM – 11:00 PM<br>
+            📞 +91 98765 43210<br>
+            ✉️ dine@foodzo-restaurant.in
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 FOODZO Smart Dining System. Demo prototype powered by client-side LocalStorage (₹ INR).</div>
+        <div style="display:flex; gap:20px; align-items:center;">
+          <a href="javascript:void(0)" onclick="openStaffModal()" style="color:#BBB; font-size:0.8rem;">Manager Portal PIN 🔐</a>
+          <span>Privacy Notice</span>
+          <span>Terms of Demo</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tableSelect = document.getElementById('home-table-select');
+      const tables = FoodzoDB.getTables();
+      tables.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.tableNumber;
+        opt.textContent = `Table ${t.tableNumber} (${t.section} - ${t.capacity} seats)`;
+        tableSelect.appendChild(opt);
+      });
+
+      const currentTable = FoodzoDB.getTableSession();
+      if (currentTable) {
+        tableSelect.value = currentTable;
+      }
+
+      document.getElementById('btn-activate-table').addEventListener('click', () => {
+        const val = tableSelect.value;
+        if (!val) {
+          showToast('Please select a table number first.', 'warning');
+          return;
+        }
+        FoodzoDB.setTableSession(val);
+        showToast(`Simulated QR Scan for Table ${val}! Opening Menu...`, 'success');
+        setTimeout(() => {
+          window.location.href = `pages/menu.html?table=${val}`;
+        }, 600);
+      });
+
+      const menu = FoodzoDB.getMenu();
+      const bestSellers = menu.filter(m => m.isBestseller || m.isChefSpecial).slice(0, 6);
+      const grid = document.getElementById('homepage-bestsellers-grid');
+
+      grid.innerHTML = bestSellers.map(item => `
+        <div class="food-card" onclick="openFoodDetailModal('${item.id}')">
+          <div class="food-card-media">
+            <img src="${item.image}" alt="${item.name}" loading="lazy">
+            <div class="food-card-badges">
+              ${item.isChefSpecial ? '<span class="card-badge badge-special">Chef Signature</span>' : ''}
+              ${item.isBestseller ? '<span class="card-badge badge-bestseller">Top Seller</span>' : ''}
+            </div>
+            <div class="${item.dietary === 'Veg' ? 'badge-diet-veg' : 'badge-diet-nonveg'}" title="${item.dietary}"></div>
+          </div>
+          <div class="food-card-body">
+            <div class="card-meta-row">
+              <span class="meta-rating">⭐ ${item.rating} (${item.reviewsCount})</span>
+              <span class="meta-prep-time">⏱️ ${item.prepTime}</span>
+            </div>
+            <h3 class="food-title">${item.name}</h3>
+            <p class="food-desc">${item.description}</p>
+            <div class="food-card-footer">
+              <div class="food-price"><span class="curr">₹</span>${item.price}</div>
+              <div class="card-action-btn-slot" data-item-id="${item.id}" data-btn-class="btn btn-primary btn-sm">
+                ${renderCardActionButton(item.id, 'btn btn-primary btn-sm')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

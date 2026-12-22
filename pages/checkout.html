@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout & Guest Details | FOODZO Smart Ordering</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<!-- Dine-in Active Table Session Indicator -->
+  <div id="table-active-banner" class="dine-in-active-banner hidden">
+    <div>
+      <span>🍽️ Dining at:</span>
+      <span class="table-tag" id="banner-table-number">Table --</span>
+    </div>
+    <button class="clear-table-btn" id="banner-clear-table">Switch to Takeaway</button>
+  </div>
+
+  <!-- Header: Customer Clean Navbar -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="brand-logo">
+          <div class="logo-icon">🍽️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Checkout</span>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="../index.html" class="nav-link">Home</a>
+          <a href="menu.html" class="nav-link">Digital Menu</a>
+          <a href="qr-tables.html" class="nav-link">Dine-In QR Codes</a>
+          <a href="order-tracking.html" class="nav-link">Order Tracker</a>
+          <div id="nav-staff-slot" style="display:inline-flex;"></div>
+        </nav>
+
+        <div class="nav-actions">
+          <div id="nav-user-slot"></div>
+          <a href="cart.html" class="btn btn-outline btn-sm">← Back to Cart</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section-padding">
+    <div class="container">
+
+      <!-- Step Wizard -->
+      <div class="step-wizard" style="max-width:600px; margin:0 auto 40px;">
+        <div class="wizard-step completed">
+          <div class="circle">✓</div>
+          <span class="label">Cart Review</span>
+        </div>
+        <div class="wizard-step active">
+          <div class="circle">2</div>
+          <span class="label">Table & Details</span>
+        </div>
+        <div class="wizard-step">
+          <div class="circle">3</div>
+          <span class="label">Confirmation</span>
+        </div>
+      </div>
+
+      <form id="checkout-form" onsubmit="handlePlaceOrder(event)">
+        <div class="checkout-grid">
+          
+          <!-- Left: Order Type, Table Bind & Guest Info -->
+          <div>
+            <!-- Order Type Selection -->
+            <div class="form-card">
+              <h2 style="font-family:var(--font-serif); font-size:1.5rem; margin-bottom:18px;">1. Dining Option</h2>
+              
+              <div class="radio-card-grid">
+                <label class="radio-card" id="card-dinein" onclick="selectOrderType('Dine-In')">
+                  <input type="radio" name="orderType" value="Dine-In" id="type-dinein" checked>
+                  <div>
+                    <strong>🍽️ Dine-In Table</strong>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Served hot right to your table (01-20)</div>
+                  </div>
+                </label>
+
+                <label class="radio-card" id="card-takeaway" onclick="selectOrderType('Takeaway')">
+                  <input type="radio" name="orderType" value="Takeaway" id="type-takeaway">
+                  <div>
+                    <strong>🛍️ Takeaway / Parcel</strong>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Packed fresh for pick-up at host counter</div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Table Assignment Section (Dynamic) -->
+              <div id="table-selection-block" style="margin-top:20px; background:var(--bg-cream); padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <label class="form-label" style="margin:0;">Select Your Dine-In Table Number (01 – 20):</label>
+                  <span id="detected-table-hint" style="font-size:0.8rem; background:var(--accent-green-bg); color:var(--accent-green); padding:2px 8px; border-radius:4px; font-weight:700; display:none;">
+                    Auto-Detected from QR
+                  </span>
+                </div>
+                <select id="checkout-table-select" class="form-input" required>
+                  <option value="">-- Choose Dine-In Table --</option>
+                  <!-- Populated via JS -->
+                </select>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+                  Scanned a QR card? The table is automatically pre-selected and locked to your session.
+                </div>
+              </div>
+            </div>
+
+            <!-- Guest or User Contact Info -->
+            <div class="form-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h2 style="font-family:var(--font-serif); font-size:1.5rem; margin:0;">2. Guest Information</h2>
+                <span style="font-size:0.85rem; color:var(--text-muted);">Guest ordering enabled</span>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div class="form-group">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" id="cust-name" class="form-input" placeholder="e.g. Rahul Sharma" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Mobile Phone (for live WhatsApp/SMS updates) *</label>
+                  <input type="tel" id="cust-phone" class="form-input" placeholder="+91 98765 43210" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Email Address (for simulated bill receipt)</label>
+                <input type="email" id="cust-email" class="form-input" placeholder="rahul@example.in">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Special Cooking Instructions (e.g. Kam mirchi, extra salad)</label>
+                <textarea id="order-special-notes" class="form-input" rows="2" placeholder="e.g. Less spicy for kids, serve lassi along with food"></textarea>
+              </div>
+            </div>
+
+            <!-- Simulated Payment Methods in Indian Context -->
+            <div class="form-card">
+              <h2 style="font-family:var(--font-serif); font-size:1.5rem; margin-bottom:16px;">3. Simulated Payment Method</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+                ⚠️ This is a simulated prototype. No actual money will be deducted.
+              </p>
+
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <label class="radio-card selected" onclick="highlightPayment(this)">
+                  <input type="radio" name="paymentMethod" value="UPI / Google Pay / PhonePe (Simulated)" checked>
+                  <div>
+                    <strong>📱 Instant UPI Payment (Google Pay / PhonePe / Paytm)</strong>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Instant zero-fee simulated UPI transaction</div>
+                  </div>
+                </label>
+
+                <label class="radio-card" onclick="highlightPayment(this)">
+                  <input type="radio" name="paymentMethod" value="Credit / Debit Card (Simulated)">
+                  <div>
+                    <strong>💳 Debit / Credit Card (Visa, RuPay, MasterCard)</strong>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Mock card payment gateway</div>
+                  </div>
+                </label>
+
+                <label class="radio-card" onclick="highlightPayment(this)">
+                  <input type="radio" name="paymentMethod" value="Pay After Dining / Cash">
+                  <div>
+                    <strong>💵 Pay After Dining / Cash at Table</strong>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Settle your bill directly with your server after meal</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Fixed Summary -->
+          <div>
+            <div class="order-summary-box">
+              <h3 style="font-size:1.3rem; font-weight:700; margin-bottom:16px;">Final Review</h3>
+
+              <div id="checkout-mini-items" style="max-height:220px; overflow-y:auto; margin-bottom:16px; border-bottom:1px solid var(--border-light); padding-bottom:10px;">
+                <!-- Mini items list -->
+              </div>
+
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.9rem;">
+                <span style="color:var(--text-muted);">Subtotal:</span>
+                <span style="font-weight:700;" id="co-subtotal">₹0</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.9rem;">
+                <span style="color:var(--text-muted);">GST (5%):</span>
+                <span style="font-weight:700;" id="co-tax">₹0</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:14px; font-size:0.9rem;">
+                <span style="color:var(--text-muted);">Service:</span>
+                <span style="font-weight:700;" id="co-service">₹0</span>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; padding-top:14px; border-top:2px dashed var(--border-color); font-size:1.4rem; font-weight:800; margin-bottom:20px;">
+                <span>Total Due:</span>
+                <span style="color:var(--primary-orange);" id="co-total">₹0</span>
+              </div>
+
+              <div style="background:var(--accent-green-bg); border:1px solid var(--accent-green); border-radius:var(--radius-md); padding:12px; margin-bottom:20px; font-size:0.82rem; color:#18534C;">
+                ⚡ <strong>Instant Kitchen Routing:</strong> When placed, order immediately appears on the <strong>Chef's Kitchen KDS</strong> as <em>Pending</em>.
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%; padding:16px; font-size:1.05rem;" id="submit-order-btn">
+                <span>Place Order Now</span> ➔
+              </button>
+
+              <div style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:12px;">
+                Guaranteed safe simulation &bull; LocalStorage engine
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </form>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 FOODZO Smart Dining System. Contactless Dine-In Checkout (₹ INR).</div>
+        <a href="javascript:void(0)" onclick="openStaffModal()" style="color:#BBB; font-size:0.8rem;">Manager Portal PIN 🔐</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    let currentOrderType = 'Dine-In';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkCartNotEmpty();
+      populateTables();
+      prefillUserInfo();
+      renderCheckoutSummary();
+    });
+
+    function checkCartNotEmpty() {
+      const cart = FoodzoDB.getCart();
+      if (cart.length === 0) {
+        showToast('Your cart is empty. Redirecting to menu...', 'warning');
+        setTimeout(() => window.location.href = 'menu.html', 1200);
+      }
+    }
+
+    function populateTables() {
+      const select = document.getElementById('checkout-table-select');
+      const tables = FoodzoDB.getTables();
+      select.innerHTML = '<option value="">-- Choose Dine-In Table (01 - 20) --</option>';
+
+      tables.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.tableNumber;
+        opt.textContent = `Table ${t.tableNumber} (${t.section} - Capacity: ${t.capacity})`;
+        select.appendChild(opt);
+      });
+
+      const activeTable = FoodzoDB.getTableSession();
+      if (activeTable) {
+        select.value = activeTable;
+        const hint = document.getElementById('detected-table-hint');
+        if (hint) {
+          hint.style.display = 'inline-block';
+          hint.textContent = `Table ${activeTable} Bound`;
+        }
+      }
+    }
+
+    function prefillUserInfo() {
+      const user = FoodzoDB.getCurrentUser();
+      if (user) {
+        document.getElementById('cust-name').value = user.name || '';
+        document.getElementById('cust-email').value = user.email || '';
+        document.getElementById('cust-phone').value = user.phone || '';
+      }
+    }
+
+    function selectOrderType(type) {
+      currentOrderType = type;
+      const dineInCard = document.getElementById('card-dinein');
+      const takeawayCard = document.getElementById('card-takeaway');
+      const tableBlock = document.getElementById('table-selection-block');
+      const tableSelect = document.getElementById('checkout-table-select');
+
+      if (type === 'Dine-In') {
+        dineInCard.classList.add('selected');
+        takeawayCard.classList.remove('selected');
+        tableBlock.style.display = 'block';
+        tableSelect.setAttribute('required', 'required');
+      } else {
+        takeawayCard.classList.add('selected');
+        dineInCard.classList.remove('selected');
+        tableBlock.style.display = 'none';
+        tableSelect.removeAttribute('required');
+      }
+    }
+    window.selectOrderType = selectOrderType;
+
+    function highlightPayment(element) {
+      document.querySelectorAll('.form-card:nth-of-type(3) .radio-card').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      const radio = element.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+    }
+    window.highlightPayment = highlightPayment;
+
+    function renderCheckoutSummary() {
+      const cart = FoodzoDB.getCart();
+      const totals = FoodzoDB.getCartTotals();
+      const miniList = document.getElementById('checkout-mini-items');
+
+      miniList.innerHTML = cart.map(i => `
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.85rem;">
+          <div>
+            <strong>${i.quantity}x</strong> ${i.name}
+            ${i.instructions ? `<div style="font-size:0.75rem; color:var(--primary-orange);">${i.instructions}</div>` : ''}
+          </div>
+          <span style="font-weight:700;">₹${(i.price * i.quantity)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('co-subtotal').textContent = `₹${totals.subtotal}`;
+      document.getElementById('co-tax').textContent = `₹${totals.tax}`;
+      document.getElementById('co-service').textContent = `₹${totals.serviceCharge}`;
+      document.getElementById('co-total').textContent = `₹${totals.total}`;
+    }
+
+    function handlePlaceOrder(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-order-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Transmitting to Kitchen Display...';
+
+      const cart = FoodzoDB.getCart();
+      const totals = FoodzoDB.getCartTotals();
+
+      const name = document.getElementById('cust-name').value;
+      const phone = document.getElementById('cust-phone').value;
+      const email = document.getElementById('cust-email').value;
+      const notes = document.getElementById('order-special-notes').value;
+      const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'UPI (Simulated)';
+
+      let tableNum = null;
+      if (currentOrderType === 'Dine-In') {
+        tableNum = document.getElementById('checkout-table-select').value;
+        if (!tableNum) {
+          showToast('Please select your table number for Dine-In!', 'warning');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Place Order Now ➔';
+          return;
+        }
+        FoodzoDB.setTableSession(tableNum);
+      }
+
+      const orderPayload = {
+        orderType: currentOrderType,
+        tableNumber: tableNum,
+        customerName: name,
+        customerPhone: phone,
+        customerEmail: email || 'guest@foodzo-demo.in',
+        kitchenNotes: notes,
+        paymentMethod: paymentMethod,
+        paymentStatus: 'Paid (Simulated)',
+        estimatedPrepMins: totals.maxPrepMinutes,
+        items: cart,
+        subtotal: totals.subtotal,
+        tax: totals.tax,
+        serviceCharge: totals.serviceCharge,
+        total: totals.total
+      };
+
+      const newOrder = FoodzoDB.createOrder(orderPayload);
+      showToast('Order confirmed! Sending you to live tracker...', 'success');
+
+      setTimeout(() => {
+        window.location.href = `order-confirmation.html?id=${newOrder.orderId}`;
+      }, 700);
+    }
+    window.handlePlaceOrder = handlePlaceOrder;
+  </script>
+</body>
+</html>

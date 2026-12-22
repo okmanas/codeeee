@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Suite | Smart Food Ordering Management System | FOODZO</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<!-- Header -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="brand-logo">
+          <div class="logo-icon" style="background:var(--text-charcoal);">⚙️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Admin Control Suite</span>
+          </div>
+        </a>
+
+        <div class="nav-actions">
+          <a href="kitchen.html" class="btn btn-outline btn-sm">👨‍🍳 Kitchen KDS</a>
+          <a href="../index.html" class="btn btn-primary btn-sm">Guest Storefront</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-wrapper">
+    <!-- Sidebar Tabs -->
+    <aside class="dash-sidebar">
+      <div class="nav-item active" onclick="switchAdminTab('overview', this)">
+        <span>📊</span> <span>Dashboard Overview</span>
+      </div>
+      <div class="nav-item" onclick="switchAdminTab('menu', this)">
+        <span>🍽️</span> <span>Menu Management</span>
+      </div>
+      <div class="nav-item" onclick="switchAdminTab('tables', this)">
+        <span>🪑</span> <span>Tables Management & QRs</span>
+      </div>
+      <div class="nav-item" onclick="switchAdminTab('orders', this)">
+        <span>📋</span> <span>Live & Past Orders</span>
+      </div>
+      <div class="nav-item" onclick="switchAdminTab('categories', this)">
+        <span>🏷️</span> <span>Category Management</span>
+      </div>
+      <div style="margin-top:auto; padding-top:20px; border-top:1px solid var(--border-light);">
+        <button class="btn btn-outline btn-sm" style="width:100%;" onclick="resetToFactoryDefault()">
+          🔄 Reset Demo Seed Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="dash-content">
+      
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="admin-tab-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px;">
+          <div>
+            <h1 style="font-family:var(--font-serif); font-size:2rem; color:var(--text-charcoal);">Restaurant Performance</h1>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Overview of live orders, daily revenue, active tables and menu statistics in Indian Rupees (₹).</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddDishModal()">+ Add New Culinary Dish</button>
+        </div>
+
+        <div class="stat-card-grid">
+          <div class="stat-card">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">TOTAL REVENUE (SIMULATED)</span>
+            <h2 style="font-size:2.2rem; font-weight:800; color:var(--primary-orange); margin-top:4px;" id="stat-revenue">₹0</h2>
+            <span style="font-size:0.75rem; color:#2A9D8F;">↑ 18.4% vs yesterday</span>
+          </div>
+
+          <div class="stat-card">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">TOTAL ORDERS PLACED</span>
+            <h2 style="font-size:2.2rem; font-weight:800; color:var(--text-charcoal); margin-top:4px;" id="stat-total-orders">0</h2>
+            <span style="font-size:0.75rem; color:var(--text-muted);">LocalStorage database</span>
+          </div>
+
+          <div class="stat-card">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">OCCUPIED TABLES</span>
+            <h2 style="font-size:2.2rem; font-weight:800; color:#E09F3E; margin-top:4px;" id="stat-occupied-tables">0 / 8</h2>
+            <span style="font-size:0.75rem; color:var(--text-muted);">Active floor tables</span>
+          </div>
+
+          <div class="stat-card">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">ACTIVE MENU DISHES</span>
+            <h2 style="font-size:2.2rem; font-weight:800; color:var(--text-charcoal); margin-top:4px;" id="stat-menu-count">0</h2>
+            <span style="font-size:0.75rem; color:var(--text-muted);">Full Indian catalog</span>
+          </div>
+        </div>
+
+        <!-- Recent Orders Quick Table -->
+        <div class="form-card" style="padding:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h3 style="font-size:1.2rem; font-weight:700;">Recent Customer & QR Orders</h3>
+            <button class="btn btn-outline btn-sm" onclick="switchAdminTab('orders', document.querySelectorAll('.dash-sidebar .nav-item')[3])">View All Orders</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted);">
+                  <th style="padding:10px;">Order ID</th>
+                  <th style="padding:10px;">Type / Table</th>
+                  <th style="padding:10px;">Customer</th>
+                  <th style="padding:10px;">Items</th>
+                  <th style="padding:10px;">Total (₹)</th>
+                  <th style="padding:10px;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="overview-recent-orders-tbody">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MENU MANAGEMENT -->
+      <section id="tab-menu" class="admin-tab-pane" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <div>
+            <h1 style="font-family:var(--font-serif); font-size:2rem;">Menu Item Management</h1>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Create, edit, delete or tag signature dishes.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddDishModal()">+ Add New Dish</button>
+        </div>
+
+        <div class="form-card" style="padding:20px; overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted);">
+                <th style="padding:12px;">Image</th>
+                <th style="padding:12px;">Name & Category</th>
+                <th style="padding:12px;">Diet</th>
+                <th style="padding:12px;">Price (₹)</th>
+                <th style="padding:12px;">Prep Time</th>
+                <th style="padding:12px;">Badges</th>
+                <th style="padding:12px; text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-menu-tbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: TABLES MANAGEMENT (ADD, EDIT, SUBTRACT/DELETE) -->
+      <section id="tab-tables" class="admin-tab-pane" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:16px;">
+          <div>
+            <h1 style="font-family:var(--font-serif); font-size:2rem;">Floor Table Management & QR Codes</h1>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Add new tables, edit seating capacities, subtract/delete tables, or update live statuses.</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-primary btn-sm" onclick="openTableModal()">+ Add New Table</button>
+            <a href="qr-tables.html" class="btn btn-outline btn-sm" target="_blank">Printable QR Hub ➔</a>
+          </div>
+        </div>
+
+        <!-- Table Summary Badge Bar -->
+        <div style="display:flex; gap:16px; margin-bottom:20px; flex-wrap:wrap;">
+          <div style="background:white; border:1px solid var(--border-color); padding:10px 16px; border-radius:var(--radius-md); font-size:0.88rem;">
+            👤 <strong>2-Person Tables:</strong> <span id="summary-2p-count" style="color:var(--primary-orange); font-weight:800;">4</span>
+          </div>
+          <div style="background:white; border:1px solid var(--border-color); padding:10px 16px; border-radius:var(--radius-md); font-size:0.88rem;">
+            👥 <strong>4-Person Tables:</strong> <span id="summary-4p-count" style="color:var(--primary-orange); font-weight:800;">2</span>
+          </div>
+          <div style="background:white; border:1px solid var(--border-color); padding:10px 16px; border-radius:var(--radius-md); font-size:0.88rem;">
+            👨‍👩‍👧‍👦 <strong>6-Person Tables:</strong> <span id="summary-6p-count" style="color:var(--primary-orange); font-weight:800;">2</span>
+          </div>
+          <div style="background:var(--bg-cream); border:1px solid var(--border-color); padding:10px 16px; border-radius:var(--radius-md); font-size:0.88rem; font-weight:700;">
+            Total Active Tables: <span id="summary-total-tables" style="color:var(--primary-orange);">8</span>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto; background:white; border-radius:var(--radius-lg); border:1px solid var(--border-color); padding:20px;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted);">
+                <th style="padding:10px;">Table</th>
+                <th style="padding:10px;">Seating Capacity</th>
+                <th style="padding:10px;">Location / Section</th>
+                <th style="padding:10px;">Live Status</th>
+                <th style="padding:10px;">Direct Link URL</th>
+                <th style="padding:10px; text-align:right;">Admin Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tables-tbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: ORDERS MANAGEMENT -->
+      <section id="tab-orders" class="admin-tab-pane" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <div>
+            <h1 style="font-family:var(--font-serif); font-size:2rem;">Complete Orders Registry</h1>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Search and manage order tickets across all tables and pickup channels.</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <select id="admin-order-filter-status" onchange="renderAdminOrders()" class="form-input" style="padding:6px 12px; width:auto;">
+              <option value="all">All Order Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Ready">Ready</option>
+              <option value="Served">Served</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-card" style="padding:20px; overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted);">
+                <th style="padding:10px;">Order ID</th>
+                <th style="padding:10px;">Time Placed</th>
+                <th style="padding:10px;">Mode & Table</th>
+                <th style="padding:10px;">Customer Info</th>
+                <th style="padding:10px;">Total Bill (₹)</th>
+                <th style="padding:10px;">Status</th>
+                <th style="padding:10px; text-align:right;">Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-full-tbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: CATEGORIES -->
+      <section id="tab-categories" class="admin-tab-pane" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+          <div>
+            <h1 style="font-family:var(--font-serif); font-size:2rem;">Menu Category Organizer</h1>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Configure menu tabs and icons.</p>
+          </div>
+        </div>
+
+        <div class="form-card" style="max-width:600px; padding:24px;" id="categories-admin-list">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal 1: Add or Edit Dish -->
+  <div class="modal-overlay" id="dish-form-modal">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeDishModal()">&times;</button>
+      <div style="padding:30px;">
+        <h2 style="font-family:var(--font-serif); font-size:1.6rem; margin-bottom:20px;" id="dish-modal-title">Add New Dish</h2>
+
+        <form id="dish-editor-form" onsubmit="handleSaveDish(event)">
+          <input type="hidden" id="dish-id">
+
+          <div class="form-group">
+            <label class="form-label">Dish Name *</label>
+            <input type="text" id="dish-name" class="form-input" placeholder="e.g. Paneer Makhani Handi" required>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Category *</label>
+              <select id="dish-category" class="form-input" required>
+                <option value="thali">Royal Indian Thali</option>
+                <option value="starters">Tandoori & Starters</option>
+                <option value="mains">Signature Curries & Gravies</option>
+                <option value="biryani">Dum Biryani & Breads</option>
+                <option value="desserts">Mithai & Shahi Desserts</option>
+                <option value="beverages">Desi Lassi & Beverages</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Price (₹ INR) *</label>
+              <input type="number" step="10" id="dish-price" class="form-input" placeholder="280" required>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label class="form-label">Dietary Type *</label>
+              <select id="dish-dietary" class="form-input">
+                <option value="Veg">Vegetarian (Veg 🌱)</option>
+                <option value="Non-Veg">Non-Vegetarian (Non-Veg 🍗)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Est. Prep Time (Mins) *</label>
+              <input type="number" id="dish-prepmins" class="form-input" placeholder="15" value="15" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Photo Image URL *</label>
+            <input type="url" id="dish-image" class="form-input" placeholder="https://images.unsplash.com/..." required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Culinary Description</label>
+            <textarea id="dish-description" class="form-input" rows="3" placeholder="Describe flavor profile, spices, gravy and ingredients..."></textarea>
+          </div>
+
+          <div style="display:flex; gap:20px; margin-bottom:24px;">
+            <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="dish-bestseller"> Bestseller
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="dish-special"> Chef Special
+            </label>
+          </div>
+
+          <div style="display:flex; gap:12px; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeDishModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Dish</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add or Edit Table (Table Management) -->
+  <div class="modal-overlay" id="table-form-modal">
+    <div class="modal-card" style="max-width:500px;">
+      <button class="modal-close-btn" onclick="closeTableModal()">&times;</button>
+      <div style="padding:30px;">
+        <h2 style="font-family:var(--font-serif); font-size:1.6rem; margin-bottom:20px;" id="table-modal-title">Add Floor Table</h2>
+
+        <form id="table-editor-form" onsubmit="handleSaveTable(event)">
+          <input type="hidden" id="edit-table-original-num">
+
+          <div class="form-group">
+            <label class="form-label">Table Number * (e.g. 01, 02, 09)</label>
+            <input type="text" id="table-num-input" class="form-input" placeholder="01" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Seating Capacity *</label>
+            <select id="table-capacity-select" class="form-input" required>
+              <option value="2">2 Persons (Couple / Cozy Table)</option>
+              <option value="4">4 Persons (Family Table)</option>
+              <option value="6">6 Persons (Large / Royal Baithak)</option>
+              <option value="8">8 Persons (Party / Group Table)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Dining Section / Location *</label>
+            <input type="text" id="table-section-input" class="form-input" placeholder="e.g. Window Side, Courtyard, Family Hall" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Current Status</label>
+            <select id="table-status-select" class="form-input">
+              <option value="Available">Available 🟢</option>
+              <option value="Occupied">Occupied 🔴</option>
+              <option value="Reserved">Reserved 🟡</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:24px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeTableModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-save-table">Save Table</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderOverviewTab();
+      renderMenuTab();
+      renderTablesTab();
+      renderAdminOrders();
+      renderCategoriesTab();
+    });
+
+    function switchAdminTab(tabKey, clickedNav) {
+      document.querySelectorAll('.dash-sidebar .nav-item').forEach(el => el.classList.remove('active'));
+      if (clickedNav) clickedNav.classList.add('active');
+
+      document.querySelectorAll('.admin-tab-pane').forEach(p => p.style.display = 'none');
+      const targetPane = document.getElementById(`tab-${tabKey}`);
+      if (targetPane) targetPane.style.display = 'block';
+
+      if (tabKey === 'overview') renderOverviewTab();
+      if (tabKey === 'menu') renderMenuTab();
+      if (tabKey === 'tables') renderTablesTab();
+      if (tabKey === 'orders') renderAdminOrders();
+    }
+    window.switchAdminTab = switchAdminTab;
+
+    function renderOverviewTab() {
+      const orders = FoodzoDB.getOrders();
+      const menu = FoodzoDB.getMenu();
+      const tables = FoodzoDB.getTables();
+
+      const totalRev = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+      const occupied = tables.filter(t => t.status === 'Occupied').length;
+
+      document.getElementById('stat-revenue').textContent = `₹${totalRev}`;
+      document.getElementById('stat-total-orders').textContent = orders.length;
+      document.getElementById('stat-occupied-tables').textContent = `${occupied} / ${tables.length}`;
+      document.getElementById('stat-menu-count').textContent = menu.length;
+
+      const recentOrders = orders.slice(0, 5);
+      const tbody = document.getElementById('overview-recent-orders-tbody');
+      tbody.innerHTML = recentOrders.map(o => `
+        <tr style="border-bottom:1px solid var(--border-light);">
+          <td style="padding:10px; font-weight:700;">#${o.orderId}</td>
+          <td style="padding:10px;">${o.orderType === 'Dine-In' ? `Table ${o.tableNumber}` : 'Takeaway'}</td>
+          <td style="padding:10px;">${o.customerName}</td>
+          <td style="padding:10px;">${(o.items || []).length} items</td>
+          <td style="padding:10px; font-weight:700; color:var(--primary-orange);">₹${o.total}</td>
+          <td style="padding:10px;">
+            <span style="font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:12px; background:${getStatusPillColor(o.status)}; color:white;">
+              ${o.status}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMenuTab() {
+      const menu = FoodzoDB.getMenu();
+      const tbody = document.getElementById('admin-menu-tbody');
+
+      tbody.innerHTML = menu.map(item => `
+        <tr style="border-bottom:1px solid var(--border-light);">
+          <td style="padding:10px;">
+            <img src="${item.image}" alt="${item.name}" style="width:48px; height:48px; border-radius:8px; object-fit:cover;">
+          </td>
+          <td style="padding:10px;">
+            <strong style="color:var(--text-charcoal); display:block;">${item.name}</strong>
+            <span style="font-size:0.75rem; color:var(--text-muted); text-transform:capitalize;">${item.category}</span>
+          </td>
+          <td style="padding:10px;">
+            <span style="font-size:0.75rem; font-weight:700; color:${item.dietary === 'Veg' ? '#2A9D8F' : '#E63946'};">
+              ${item.dietary}
+            </span>
+          </td>
+          <td style="padding:10px; font-weight:800;">₹${item.price}</td>
+          <td style="padding:10px;">${item.prepTime || `${item.prepMinutes} mins`}</td>
+          <td style="padding:10px;">
+            ${item.isChefSpecial ? '<span style="font-size:0.7rem; background:#FF6B35; color:white; padding:2px 6px; border-radius:4px; margin-right:4px;">Special</span>' : ''}
+            ${item.isBestseller ? '<span style="font-size:0.7rem; background:#1E1E24; color:#FFD166; padding:2px 6px; border-radius:4px;">Popular</span>' : ''}
+          </td>
+          <td style="padding:10px; text-align:right;">
+            <button class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.75rem;" onclick="openEditDishModal('${item.id}')">Edit</button>
+            <button class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.75rem; color:#E63946;" onclick="deleteDish('${item.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==========================================
+    // TABLES MANAGEMENT: VIEW, ADD, EDIT, DELETE
+    // ==========================================
+    function renderTablesTab() {
+      const tables = FoodzoDB.getTables();
+      const tbody = document.getElementById('admin-tables-tbody');
+
+      // Update summary counts
+      const count2p = tables.filter(t => t.capacity === 2).length;
+      const count4p = tables.filter(t => t.capacity === 4).length;
+      const count6p = tables.filter(t => t.capacity >= 6).length;
+
+      document.getElementById('summary-2p-count').textContent = count2p;
+      document.getElementById('summary-4p-count').textContent = count4p;
+      document.getElementById('summary-6p-count').textContent = count6p;
+      document.getElementById('summary-total-tables').textContent = tables.length;
+
+      tbody.innerHTML = tables.map(t => {
+        return `
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:10px; font-weight:800; font-size:1.05rem;">
+              Table ${t.tableNumber}
+            </td>
+            <td style="padding:10px;">
+              <span style="font-weight:700; background:var(--bg-cream); padding:3px 8px; border-radius:4px;">
+                👤 ${t.capacity} Persons
+              </span>
+            </td>
+            <td style="padding:10px;">${t.section}</td>
+            <td style="padding:10px;">
+              <select onchange="updateTableLiveStatus('${t.tableNumber}', this.value)" style="padding:4px 8px; border-radius:4px; border:1px solid var(--border-color); font-weight:600; font-size:0.85rem;">
+                <option value="Available" ${t.status === 'Available' ? 'selected' : ''}>Available 🟢</option>
+                <option value="Occupied" ${t.status === 'Occupied' ? 'selected' : ''}>Occupied 🔴</option>
+                <option value="Reserved" ${t.status === 'Reserved' ? 'selected' : ''}>Reserved 🟡</option>
+              </select>
+            </td>
+            <td style="padding:10px; font-size:0.75rem; color:var(--text-muted); font-family:monospace;">
+              ?table=${t.tableNumber}
+            </td>
+            <td style="padding:10px; text-align:right;">
+              <button class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.75rem;" onclick="openEditTableModal('${t.tableNumber}')">✏️ Edit</button>
+              <button class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.75rem; color:#E63946;" onclick="deleteTableRecord('${t.tableNumber}')">➖ Subtract</button>
+              <a href="menu.html?table=${t.tableNumber}" target="_blank" class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:0.75rem;">Simulate QR</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openTableModal() {
+      document.getElementById('table-editor-form').reset();
+      document.getElementById('edit-table-original-num').value = '';
+      document.getElementById('table-modal-title').textContent = 'Add New Floor Table';
+
+      // Next table number prediction
+      const tables = FoodzoDB.getTables();
+      const nextNum = (tables.length + 1).toString().padStart(2, '0');
+      document.getElementById('table-num-input').value = nextNum;
+      document.getElementById('table-num-input').readOnly = false;
+
+      document.getElementById('table-form-modal').classList.add('active');
+    }
+    window.openTableModal = openTableModal;
+
+    function openEditTableModal(tableNum) {
+      const tables = FoodzoDB.getTables();
+      const t = tables.find(item => item.tableNumber === tableNum);
+      if (!t) return;
+
+      document.getElementById('edit-table-original-num').value = t.tableNumber;
+      document.getElementById('table-num-input').value = t.tableNumber;
+      document.getElementById('table-num-input').readOnly = true; // Lock table ID in edit
+      document.getElementById('table-capacity-select').value = t.capacity;
+      document.getElementById('table-section-input').value = t.section;
+      document.getElementById('table-status-select').value = t.status;
+
+      document.getElementById('table-modal-title').textContent = `Edit Table ${t.tableNumber}`;
+      document.getElementById('table-form-modal').classList.add('active');
+    }
+    window.openEditTableModal = openEditTableModal;
+
+    function closeTableModal() {
+      document.getElementById('table-form-modal').classList.remove('active');
+    }
+    window.closeTableModal = closeTableModal;
+
+    function handleSaveTable(e) {
+      e.preventDefault();
+      const origNum = document.getElementById('edit-table-original-num').value;
+      const tableNum = document.getElementById('table-num-input').value.trim().padStart(2, '0');
+      const capacity = parseInt(document.getElementById('table-capacity-select').value) || 2;
+      const section = document.getElementById('table-section-input').value.trim();
+      const status = document.getElementById('table-status-select').value;
+
+      if (origNum) {
+        // Edit existing
+        FoodzoDB.updateTable(origNum, { capacity, section, status });
+        showToast(`Table ${origNum} updated successfully!`, 'success');
+      } else {
+        // Add new table
+        const tables = FoodzoDB.getTables();
+        if (tables.some(t => t.tableNumber === tableNum)) {
+          showToast(`Table ${tableNum} already exists! Use a different number.`, 'warning');
+          return;
+        }
+        FoodzoDB.addTable({ tableNumber: tableNum, capacity, section, status });
+        showToast(`Table ${tableNum} added to restaurant floor!`, 'success');
+      }
+
+      closeTableModal();
+      renderTablesTab();
+      renderOverviewTab();
+    }
+    window.handleSaveTable = handleSaveTable;
+
+    function deleteTableRecord(tableNum) {
+      if (confirm(`Are you sure you want to subtract/delete Table ${tableNum} from the restaurant floor?`)) {
+        FoodzoDB.deleteTable(tableNum);
+        showToast(`Table ${tableNum} removed from floor plan.`, 'info');
+        renderTablesTab();
+        renderOverviewTab();
+      }
+    }
+    window.deleteTableRecord = deleteTableRecord;
+
+    function updateTableLiveStatus(tableNum, newStatus) {
+      FoodzoDB.updateTableStatus(tableNum, newStatus);
+      showToast(`Table ${tableNum} marked as ${newStatus}!`, 'info');
+      renderOverviewTab();
+    }
+    window.updateTableLiveStatus = updateTableLiveStatus;
+
+    function renderAdminOrders() {
+      const filter = document.getElementById('admin-order-filter-status')?.value || 'all';
+      let orders = FoodzoDB.getOrders();
+      if (filter !== 'all') {
+        orders = orders.filter(o => o.status === filter);
+      }
+
+      const tbody = document.getElementById('admin-orders-full-tbody');
+      tbody.innerHTML = orders.map(o => `
+        <tr style="border-bottom:1px solid var(--border-light);">
+          <td style="padding:10px; font-weight:800;">#${o.orderId}</td>
+          <td style="padding:10px; font-size:0.8rem; color:var(--text-muted);">
+            ${new Date(o.createdAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}
+          </td>
+          <td style="padding:10px;">
+            <strong>${o.orderType}</strong> ${o.tableNumber ? `(Table ${o.tableNumber})` : ''}
+          </td>
+          <td style="padding:10px;">
+            <div>${o.customerName}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">${o.customerPhone}</div>
+          </td>
+          <td style="padding:10px; font-weight:800; color:var(--primary-orange);">₹${o.total}</td>
+          <td style="padding:10px;">
+            <span style="font-size:0.75rem; font-weight:700; padding:3px 8px; border-radius:12px; background:${getStatusPillColor(o.status)}; color:white;">
+              ${o.status}
+            </span>
+          </td>
+          <td style="padding:10px; text-align:right;">
+            <select onchange="handleAdminChangeOrderStatus('${o.orderId}', this.value)" style="padding:4px 8px; border-radius:4px; border:1px solid var(--border-color); font-size:0.8rem;">
+              <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Preparing" ${o.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
+              <option value="Ready" ${o.status === 'Ready' ? 'selected' : ''}>Ready</option>
+              <option value="Served" ${o.status === 'Served' ? 'selected' : ''}>Served</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+    window.renderAdminOrders = renderAdminOrders;
+
+    function handleAdminChangeOrderStatus(orderId, status) {
+      FoodzoDB.updateOrderStatus(orderId, status, `Admin updated status to ${status}`);
+      showToast(`Order #${orderId} set to ${status}!`, 'success');
+      renderAdminOrders();
+      renderOverviewTab();
+    }
+    window.handleAdminChangeOrderStatus = handleAdminChangeOrderStatus;
+
+    function getStatusPillColor(status) {
+      if (status === 'Pending') return '#E09F3E';
+      if (status === 'Preparing') return '#FF6B35';
+      if (status === 'Ready') return '#2A9D8F';
+      return '#588157';
+    }
+
+    function renderCategoriesTab() {
+      const cats = FoodzoDB.getCategories();
+      const list = document.getElementById('categories-admin-list');
+      list.innerHTML = cats.map(c => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border-light);">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:1.4rem;">${c.icon}</span>
+            <strong style="color:var(--text-charcoal);">${c.name}</strong>
+          </div>
+          <span style="font-size:0.8rem; color:var(--text-muted); font-family:monospace;">${c.id}</span>
+        </div>
+      `).join('');
+    }
+
+    function openAddDishModal() {
+      document.getElementById('dish-editor-form').reset();
+      document.getElementById('dish-id').value = '';
+      document.getElementById('dish-modal-title').textContent = 'Add New Culinary Dish';
+      document.getElementById('dish-form-modal').classList.add('active');
+    }
+    window.openAddDishModal = openAddDishModal;
+
+    function openEditDishModal(id) {
+      const item = FoodzoDB.getMenuItem(id);
+      if (!item) return;
+
+      document.getElementById('dish-id').value = item.id;
+      document.getElementById('dish-name').value = item.name;
+      document.getElementById('dish-category').value = item.category;
+      document.getElementById('dish-price').value = item.price;
+      document.getElementById('dish-dietary').value = item.dietary;
+      document.getElementById('dish-prepmins').value = item.prepMinutes || 15;
+      document.getElementById('dish-image').value = item.image;
+      document.getElementById('dish-description').value = item.description;
+      document.getElementById('dish-bestseller').checked = !!item.isBestseller;
+      document.getElementById('dish-special').checked = !!item.isChefSpecial;
+
+      document.getElementById('dish-modal-title').textContent = 'Edit Culinary Dish';
+      document.getElementById('dish-form-modal').classList.add('active');
+    }
+    window.openEditDishModal = openEditDishModal;
+
+    function closeDishModal() {
+      document.getElementById('dish-form-modal').classList.remove('active');
+    }
+    window.closeDishModal = closeDishModal;
+
+    function handleSaveDish(e) {
+      e.preventDefault();
+      const id = document.getElementById('dish-id').value;
+      const prepMinutes = parseInt(document.getElementById('dish-prepmins').value) || 15;
+
+      const payload = {
+        name: document.getElementById('dish-name').value,
+        category: document.getElementById('dish-category').value,
+        price: parseFloat(document.getElementById('dish-price').value),
+        dietary: document.getElementById('dish-dietary').value,
+        prepMinutes: prepMinutes,
+        prepTime: `${prepMinutes} mins`,
+        image: document.getElementById('dish-image').value,
+        description: document.getElementById('dish-description').value,
+        isBestseller: document.getElementById('dish-bestseller').checked,
+        isChefSpecial: document.getElementById('dish-special').checked,
+        rating: 4.8,
+        reviewsCount: 12,
+        tags: ['Indian', 'Gourmet', 'Fresh']
+      };
+
+      if (id) {
+        FoodzoDB.updateMenuItem(id, payload);
+        showToast('Dish updated successfully!', 'success');
+      } else {
+        FoodzoDB.addMenuItem(payload);
+        showToast('New dish added to menu!', 'success');
+      }
+
+      closeDishModal();
+      renderMenuTab();
+      renderOverviewTab();
+    }
+    window.handleSaveDish = handleSaveDish;
+
+    function deleteDish(id) {
+      if (confirm('Are you sure you want to delete this dish from the menu?')) {
+        FoodzoDB.deleteMenuItem(id);
+        showToast('Dish deleted.');
+        renderMenuTab();
+        renderOverviewTab();
+      }
+    }
+    window.deleteDish = deleteDish;
+
+    function resetToFactoryDefault() {
+      if (confirm('Reset all demo data back to default initial seed? (This resets orders & dishes)')) {
+        localStorage.clear();
+        location.reload();
+      }
+    }
+    window.resetToFactoryDefault = resetToFactoryDefault;
+  </script>
+</body>
+</html>

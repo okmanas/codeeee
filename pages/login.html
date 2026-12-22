@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff & Guest Sign In | FOODZO Smart Ordering</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+  <!-- Simulation Disclaimer Banner -->
+<!-- Header -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="brand-logo">
+          <div class="logo-icon">🍽️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Sign In</span>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="../index.html" class="nav-link">Home</a>
+          <a href="menu.html" class="nav-link">Digital Menu</a>
+          <a href="qr-tables.html" class="nav-link">Dine-In QR Codes</a>
+          <a href="order-tracking.html" class="nav-link">Order Tracker</a>
+          <div id="nav-staff-slot" style="display:inline-flex;"></div>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="menu.html" class="btn btn-outline btn-sm">Explore Menu</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section-padding">
+    <div class="container-sm">
+      <div class="form-card" style="max-width:480px; margin:0 auto; padding:40px;">
+        
+        <!-- Toggle Tabs: Guest Diner vs Staff Login -->
+        <div style="display:flex; border-bottom:2px solid var(--border-color); margin-bottom:28px;">
+          <button id="tab-btn-guest" class="nav-link active" style="flex:1; text-align:center; padding-bottom:12px; font-weight:700; font-size:1.05rem; cursor:pointer;" onclick="switchLoginCategory('guest')">
+            👤 Guest Diner
+          </button>
+          <button id="tab-btn-staff" class="nav-link" style="flex:1; text-align:center; padding-bottom:12px; font-weight:700; font-size:1.05rem; cursor:pointer;" onclick="switchLoginCategory('staff')">
+            🔒 Staff / Manager
+          </button>
+        </div>
+
+        <!-- SECTION A: GUEST CUSTOMER LOGIN -->
+        <div id="section-guest-login">
+          <div style="background:var(--bg-cream); border:1px dashed var(--primary-orange); border-radius:var(--radius-md); padding:12px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong style="font-size:0.85rem; color:var(--text-charcoal); display:block;">Quick Customer Test:</strong>
+              <span style="font-size:0.78rem; color:var(--text-muted);">Fill details as Rahul Sharma</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px; font-size:0.75rem;" onclick="fillGuestDemo()">
+              Auto Fill
+            </button>
+          </div>
+
+          <form id="guest-login-form" onsubmit="handleGuestSubmit(event)">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="guest-name" class="form-input" placeholder="e.g. Rahul Sharma" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Mobile Number</label>
+              <input type="tel" id="guest-phone" class="form-input" placeholder="+91 98765 43210" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Email Address (Optional)</label>
+              <input type="email" id="guest-email" class="form-input" placeholder="rahul@example.in">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">
+              Continue as Guest Diner ➔
+            </button>
+          </form>
+        </div>
+
+        <!-- SECTION B: SECURED STAFF / MANAGER LOGIN -->
+        <div id="section-staff-login" style="display:none;">
+          <div style="background:#FFF0E6; border:1px solid #FFD4C2; border-radius:var(--radius-md); padding:12px; margin-bottom:20px; font-size:0.85rem; color:#8C3B18;">
+            🛡️ <strong>Authorized Access:</strong> Only restaurant managers and kitchen chefs with security password can log in.
+          </div>
+
+          <form id="staff-login-form" onsubmit="handleStaffSubmit(event)">
+            <div class="form-group">
+              <label class="form-label">Select Staff Role *</label>
+              <select id="staff-role-select" class="form-input" required>
+                <option value="admin">Restaurant Manager / Admin</option>
+                <option value="kitchen">Head Chef / Kitchen Staff</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Staff User ID / Email *</label>
+              <input type="text" id="staff-id-input" class="form-input" placeholder="admin@foodzo.in" value="admin@foodzo.in" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Security Password / PIN *</label>
+              <input type="password" id="staff-password-input" class="form-input" placeholder="Enter password..." required style="letter-spacing:2px;">
+              <span id="password-error-hint" style="font-size:0.75rem; color:#E63946; display:none; margin-top:4px; font-weight:600;">
+                ❌ Incorrect password! Please enter the correct password.
+              </span>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px; background:var(--text-charcoal); border-color:var(--text-charcoal);">
+              🔐 Unlock Staff Portal
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 FOODZO Smart Dining System. Staff & Customer Gateway.</div>
+        <a href="javascript:void(0)" onclick="openStaffModal()" style="color:#BBB; font-size:0.8rem;">Manager Portal PIN 🔐</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    let currentCategory = 'guest';
+
+    function switchLoginCategory(cat) {
+      currentCategory = cat;
+      const tabGuest = document.getElementById('tab-btn-guest');
+      const tabStaff = document.getElementById('tab-btn-staff');
+      const secGuest = document.getElementById('section-guest-login');
+      const secStaff = document.getElementById('section-staff-login');
+      const errHint = document.getElementById('password-error-hint');
+      if (errHint) errHint.style.display = 'none';
+
+      if (cat === 'guest') {
+        tabGuest.classList.add('active');
+        tabStaff.classList.remove('active');
+        secGuest.style.display = 'block';
+        secStaff.style.display = 'none';
+      } else {
+        tabStaff.classList.add('active');
+        tabGuest.classList.remove('active');
+        secStaff.style.display = 'block';
+        secGuest.style.display = 'none';
+        document.getElementById('staff-password-input').focus();
+      }
+    }
+    window.switchLoginCategory = switchLoginCategory;
+
+    function fillGuestDemo() {
+      document.getElementById('guest-name').value = 'Rahul Sharma';
+      document.getElementById('guest-phone').value = '+91 98765 43210';
+      document.getElementById('guest-email').value = 'rahul.s@example.in';
+    }
+    window.fillGuestDemo = fillGuestDemo;
+
+    function handleGuestSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('guest-name').value;
+      const phone = document.getElementById('guest-phone').value;
+      const email = document.getElementById('guest-email').value || `${name.toLowerCase().replace(/\s+/g, '')}@example.in`;
+
+      const user = {
+        name: name,
+        phone: phone,
+        email: email,
+        role: 'guest',
+        joined: new Date().toLocaleDateString()
+      };
+
+      FoodzoDB.setCurrentUser(user);
+      showToast(`Welcome, ${name}! Signed in.`, 'success');
+      setTimeout(() => {
+        window.location.href = 'menu.html';
+      }, 500);
+    }
+    window.handleGuestSubmit = handleGuestSubmit;
+
+    function handleStaffSubmit(e) {
+      e.preventDefault();
+      const role = document.getElementById('staff-role-select').value;
+      const staffId = document.getElementById('staff-id-input').value;
+      const enteredPassword = document.getElementById('staff-password-input').value.trim();
+      const errHint = document.getElementById('password-error-hint');
+
+      // STRICT PASSWORD CHECK: 1234
+      if (enteredPassword !== '1234') {
+        if (errHint) {
+          errHint.style.display = 'block';
+        }
+        document.getElementById('staff-password-input').value = '';
+        document.getElementById('staff-password-input').focus();
+        showToast('Access Denied: Incorrect Password!', 'warning');
+        return;
+      }
+
+      if (errHint) errHint.style.display = 'none';
+
+      const staffUser = {
+        name: role === 'admin' ? 'Restaurant Manager' : 'Chef Ranveer',
+        email: staffId,
+        phone: '+91 99999 00000',
+        role: role,
+        joined: new Date().toLocaleDateString()
+      };
+
+      FoodzoDB.setCurrentUser(staffUser);
+      showToast(`Password Verified! Welcome ${staffUser.name}.`, 'success');
+
+      setTimeout(() => {
+        if (role === 'admin') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'kitchen.html';
+        }
+      }, 500);
+    }
+    window.handleStaffSubmit = handleStaffSubmit;
+
+    // Auto-update email placeholder on role change
+    document.getElementById('staff-role-select')?.addEventListener('change', (e) => {
+      const emailField = document.getElementById('staff-id-input');
+      if (emailField) {
+        emailField.value = e.target.value === 'admin' ? 'admin@foodzo.in' : 'kitchen@foodzo.in';
+      }
+    });
+  </script>
+</body>
+</html>

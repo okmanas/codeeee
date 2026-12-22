@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kitchen Display System (KDS) | FOODZO Smart Restaurant</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body style="background: #EFE8DF;">
+<!-- Header -->
+  <header class="navbar" style="background: #1E1E24; border-bottom: 1px solid #33333F;">
+    <div class="container">
+      <div class="nav-inner" style="height:70px;">
+        <a href="../index.html" class="brand-logo" style="color:white;">
+          <div class="logo-icon" style="background:#E63946;"><i class="fa-solid fa-kitchen-set"></i></div>
+          <div>
+            FOODZO KITCHEN
+            <span class="tagline-sub" style="color:#FFA07A;">Live Cook Station</span>
+          </div>
+        </a>
+
+        <div style="display:flex; align-items:center; gap:16px;">
+          <div style="color:#DDD; font-size:0.85rem; font-weight:600;">
+            <i class="fa-regular fa-clock" style="color:var(--primary-orange); margin-right:4px;"></i> Kitchen Time: <span id="kitchen-clock" style="color:var(--primary-orange);">--:--</span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="generateDemoOrder()" style="background:#2C2C35; color:white; border-color:#444;">
+            <i class="fa-solid fa-plus" style="margin-right:4px;"></i> Inject Test Order
+          </button>
+          <a href="admin.html" class="btn btn-outline btn-sm" style="color:white; border-color:#444;">Admin Panel</a>
+          <a href="../index.html" class="btn btn-primary btn-sm">Guest Site</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding: 24px 20px;">
+    <!-- Kitchen Overview Bar -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px;">
+      <div class="stat-card" style="padding:16px;">
+        <span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">TOTAL ACTIVE ORDERS</span>
+        <h3 style="font-size:1.8rem; font-weight:800;" id="kds-total-active">0</h3>
+      </div>
+      <div class="stat-card" style="padding:16px; border-left:4px solid #E09F3E;">
+        <span style="font-size:0.8rem; color:#E09F3E; font-weight:700;">PENDING ACCEPTANCE</span>
+        <h3 style="font-size:1.8rem; font-weight:800;" id="kds-pending-count">0</h3>
+      </div>
+      <div class="stat-card" style="padding:16px; border-left:4px solid #FF6B35;">
+        <span style="font-size:0.8rem; color:var(--primary-orange); font-weight:700;">COOKING / PREPARING</span>
+        <h3 style="font-size:1.8rem; font-weight:800;" id="kds-prep-count">0</h3>
+      </div>
+      <div class="stat-card" style="padding:16px; border-left:4px solid #2A9D8F;">
+        <span style="font-size:0.8rem; color:#2A9D8F; font-weight:700;">READY ON PASS</span>
+        <h3 style="font-size:1.8rem; font-weight:800;" id="kds-ready-count">0</h3>
+      </div>
+    </div>
+
+    <!-- 4-Column Kitchen Display Board (Pending -> Preparing -> Ready -> Served) -->
+    <div class="kitchen-kds-board">
+      
+      <!-- 1. PENDING -->
+      <div class="kds-column" style="background:#F4EBD9;">
+        <div class="kds-column-header">
+          <span style="display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-hourglass-start" style="color:#E09F3E;"></i> <span>Pending Orders</span>
+          </span>
+          <span class="badge" id="badge-col-pending" style="background:#E09F3E; color:white; padding:2px 8px; border-radius:12px; font-size:0.78rem;">0</span>
+        </div>
+        <div id="col-pending-tickets">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- 2. PREPARING -->
+      <div class="kds-column" style="background:#FFEADB;">
+        <div class="kds-column-header">
+          <span style="display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-fire-burner" style="color:#FF6B35;"></i> <span>On The Grill (Preparing)</span>
+          </span>
+          <span class="badge" id="badge-col-preparing" style="background:#FF6B35; color:white; padding:2px 8px; border-radius:12px; font-size:0.78rem;">0</span>
+        </div>
+        <div id="col-preparing-tickets">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- 3. READY FOR SERVICE -->
+      <div class="kds-column" style="background:#DCF2F1;">
+        <div class="kds-column-header">
+          <span style="display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-bell" style="color:#2A9D8F;"></i> <span>Ready For Pass</span>
+          </span>
+          <span class="badge" id="badge-col-ready" style="background:#2A9D8F; color:white; padding:2px 8px; border-radius:12px; font-size:0.78rem;">0</span>
+        </div>
+        <div id="col-ready-tickets">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- 4. SERVED / COMPLETED -->
+      <div class="kds-column" style="background:#E6EED6;">
+        <div class="kds-column-header">
+          <span style="display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-circle-check" style="color:#588157;"></i> <span>Served & Completed</span>
+          </span>
+          <span class="badge" id="badge-col-served" style="background:#588157; color:white; padding:2px 8px; border-radius:12px; font-size:0.78rem;">0</span>
+        </div>
+        <div id="col-served-tickets">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderKDS();
+      startKitchenClock();
+      window.addEventListener('foodzo-orders-updated', renderKDS);
+    });
+
+    function startKitchenClock() {
+      const clockEl = document.getElementById('kitchen-clock');
+      setInterval(() => {
+        clockEl.textContent = new Date().toLocaleTimeString();
+      }, 1000);
+      clockEl.textContent = new Date().toLocaleTimeString();
+    }
+
+    function renderKDS() {
+      const orders = FoodzoDB.getOrders();
+
+      const pendingOrders = orders.filter(o => o.status === 'Pending');
+      const prepOrders = orders.filter(o => o.status === 'Preparing');
+      const readyOrders = orders.filter(o => o.status === 'Ready');
+      const servedOrders = orders.filter(o => o.status === 'Served' || o.status === 'Completed');
+
+      // Update counters
+      document.getElementById('kds-total-active').textContent = pendingOrders.length + prepOrders.length + readyOrders.length;
+      document.getElementById('kds-pending-count').textContent = pendingOrders.length;
+      document.getElementById('kds-prep-count').textContent = prepOrders.length;
+      document.getElementById('kds-ready-count').textContent = readyOrders.length;
+
+      document.getElementById('badge-col-pending').textContent = pendingOrders.length;
+      document.getElementById('badge-col-preparing').textContent = prepOrders.length;
+      document.getElementById('badge-col-ready').textContent = readyOrders.length;
+      document.getElementById('badge-col-served').textContent = servedOrders.length;
+
+      renderColumnTickets('col-pending-tickets', pendingOrders, 'Pending');
+      renderColumnTickets('col-preparing-tickets', prepOrders, 'Preparing');
+      renderColumnTickets('col-ready-tickets', readyOrders, 'Ready');
+      renderColumnTickets('col-served-tickets', servedOrders, 'Served');
+    }
+
+    function renderColumnTickets(colId, ticketList, currentStatus) {
+      const col = document.getElementById(colId);
+      if (ticketList.length === 0) {
+        col.innerHTML = '<div style="text-align:center; padding:30px 10px; color:#888; font-size:0.85rem; font-style:italic;">No tickets in this lane</div>';
+        return;
+      }
+
+      col.innerHTML = ticketList.map(order => {
+        const timeAgo = Math.max(1, Math.floor((Date.now() - new Date(order.createdAt).getTime()) / 60000));
+        const isDineIn = order.orderType === 'Dine-In';
+
+        return `
+          <div class="kds-ticket" style="border-left-color: ${getStatusBorder(currentStatus)};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:1.15rem; color:var(--text-charcoal);">#${order.orderId}</strong>
+                <div style="font-size:0.78rem; color:var(--text-muted);">
+                  ${new Date(order.createdAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })} (${timeAgo}m ago)
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span style="display:inline-block; font-weight:800; font-size:0.9rem; color:white; background:${isDineIn ? 'var(--primary-orange)' : '#3A86FF'}; padding:2px 8px; border-radius:4px;">
+                  ${isDineIn ? `Table ${order.tableNumber}` : 'Takeaway'}
+                </span>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${order.customerName}</div>
+              </div>
+            </div>
+
+            <!-- Items checklist -->
+            <div style="background:var(--bg-cream); border-radius:6px; padding:10px; margin:10px 0; font-size:0.85rem;">
+              ${(order.items || []).map(i => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-weight:600;">
+                  <span><span style="background:var(--text-charcoal); color:white; padding:1px 5px; border-radius:3px; font-size:0.75rem; margin-right:4px;">${i.quantity}x</span> ${i.name}</span>
+                </div>
+                ${i.instructions ? `<div style="font-size:0.75rem; color:#D90429; font-weight:700; margin-left:14px; margin-bottom:6px;">⚠️ ${i.instructions}</div>` : ''}
+              `).join('')}
+              ${order.kitchenNotes ? `<div style="border-top:1px dashed #ccc; padding-top:4px; margin-top:4px; font-size:0.75rem; color:#555;"><strong>Special Note:</strong> ${order.kitchenNotes}</div>` : ''}
+            </div>
+
+            <!-- Action Transition Buttons -->
+            <div style="display:flex; gap:6px; margin-top:10px;">
+              ${getActionButtons(order.orderId, currentStatus)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusBorder(status) {
+      if (status === 'Pending') return '#E09F3E';
+      if (status === 'Preparing') return '#FF6B35';
+      if (status === 'Ready') return '#2A9D8F';
+      return '#588157';
+    }
+
+    function getActionButtons(orderId, currentStatus) {
+      if (currentStatus === 'Pending') {
+        return `
+          <button class="btn btn-primary btn-sm" style="flex:1; padding:6px; font-size:0.8rem;" onclick="setOrderStatus('${orderId}', 'Preparing')">
+            <i class="fa-solid fa-fire-burner" style="margin-right:4px;"></i> Start Preparing
+          </button>
+        `;
+      }
+      if (currentStatus === 'Preparing') {
+        return `
+          <button class="btn btn-outline btn-sm" style="padding:6px; font-size:0.8rem;" onclick="setOrderStatus('${orderId}', 'Pending')">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <button class="btn btn-primary btn-sm" style="flex:1; padding:6px; font-size:0.8rem; background:#2A9D8F;" onclick="setOrderStatus('${orderId}', 'Ready')">
+            <i class="fa-solid fa-bell" style="margin-right:4px;"></i> Mark Ready
+          </button>
+        `;
+      }
+      if (currentStatus === 'Ready') {
+        return `
+          <button class="btn btn-outline btn-sm" style="padding:6px; font-size:0.8rem;" onclick="setOrderStatus('${orderId}', 'Preparing')">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <button class="btn btn-primary btn-sm" style="flex:1; padding:6px; font-size:0.8rem; background:#588157;" onclick="setOrderStatus('${orderId}', 'Served')">
+            <i class="fa-solid fa-check-double" style="margin-right:4px;"></i> Mark Served
+          </button>
+        `;
+      }
+      return `
+        <button class="btn btn-outline btn-sm" style="width:100%; padding:4px; font-size:0.75rem; color:#888;" onclick="setOrderStatus('${orderId}', 'Ready')">
+          <i class="fa-solid fa-rotate-left" style="margin-right:4px;"></i> Reopen to Pass
+        </button>
+      `;
+    }
+
+    function setOrderStatus(orderId, status) {
+      FoodzoDB.updateOrderStatus(orderId, status, `Chef advanced ticket to ${status} on KDS`);
+      showToast(`Order #${orderId} moved to ${status}!`, 'success');
+      renderKDS();
+    }
+    window.setOrderStatus = setOrderStatus;
+
+    // Inject demo mock order for testing
+    function generateDemoOrder() {
+      const menu = FoodzoDB.getMenu();
+      const randomTable = Math.floor(1 + Math.random() * 20).toString().padStart(2, '0');
+      const item1 = menu[Math.floor(Math.random() * menu.length)];
+      const item2 = menu[Math.floor(Math.random() * menu.length)];
+
+      const fakeOrder = {
+        orderType: 'Dine-In',
+        tableNumber: randomTable,
+        customerName: 'Demo Guest',
+        customerPhone: '+1 (555) 777-8899',
+        customerEmail: 'demo@foodzo.com',
+        kitchenNotes: 'Order simulated via Kitchen Display Demo Injector',
+        paymentMethod: 'Terminal / Dine-In',
+        paymentStatus: 'Paid (Simulated)',
+        estimatedPrepMins: 15,
+        items: [
+          { id: item1.id, name: item1.name, price: item1.price, quantity: 1, instructions: 'Hot & fresh' },
+          { id: item2.id, name: item2.name, price: item2.price, quantity: 1, instructions: '' }
+        ],
+        subtotal: item1.price + item2.price,
+        tax: (item1.price + item2.price) * 0.09,
+        serviceCharge: 2.50,
+        total: (item1.price + item2.price) * 1.09 + 2.50
+      };
+
+      const created = FoodzoDB.createOrder(fakeOrder);
+      showToast(`Injected test Order #${created.orderId} at Table ${randomTable}!`, 'success');
+      renderKDS();
+    }
+    window.generateDemoOrder = generateDemoOrder;
+  </script>
+</body>
+</html>

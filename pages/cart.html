@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Order Cart | FOODZO Smart Ordering</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<!-- Dine-in Active Table Session Indicator -->
+  <div id="table-active-banner" class="dine-in-active-banner hidden">
+    <div>
+      <span>🍽️ Dine-in Table:</span>
+      <span class="table-tag" id="banner-table-number">Table --</span>
+    </div>
+    <button class="clear-table-btn" id="banner-clear-table">Switch to Takeaway</button>
+  </div>
+
+  <!-- Header: Customer Clean Navbar -->
+  <header class="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="brand-logo">
+          <div class="logo-icon">🍽️</div>
+          <div>
+            FOODZO
+            <span class="tagline-sub">Review Cart</span>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="../index.html" class="nav-link">Home</a>
+          <a href="menu.html" class="nav-link">Digital Menu</a>
+          <a href="qr-tables.html" class="nav-link">Dine-In QR Codes</a>
+          <a href="order-tracking.html" class="nav-link">Order Tracker</a>
+          <div id="nav-staff-slot" style="display:inline-flex;"></div>
+        </nav>
+
+        <div class="nav-actions">
+          <div id="nav-user-slot"></div>
+          <a href="menu.html" class="btn btn-outline btn-sm">+ Add More Dishes</a>
+          <button class="mobile-toggle" aria-label="Toggle navigation">&#9776;</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="section-padding">
+    <div class="container">
+      
+      <!-- Checkout Step Wizard -->
+      <div class="step-wizard" style="max-width:600px; margin:0 auto 40px;">
+        <div class="wizard-step active">
+          <div class="circle">1</div>
+          <span class="label">Cart Review</span>
+        </div>
+        <div class="wizard-step">
+          <div class="circle">2</div>
+          <span class="label">Table & Details</span>
+        </div>
+        <div class="wizard-step">
+          <div class="circle">3</div>
+          <span class="label">Confirmation</span>
+        </div>
+      </div>
+
+      <div class="checkout-grid" id="cart-content-layout">
+        <!-- Left: Cart Items List -->
+        <div>
+          <div class="form-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--border-light);">
+              <h2 style="font-family:var(--font-serif); font-size:1.6rem; color:var(--text-charcoal);">Selected Culinary Items</h2>
+              <button class="btn btn-outline btn-sm" onclick="clearEntireCart()">Empty Cart</button>
+            </div>
+
+            <!-- Table notice if dine in -->
+            <div id="cart-table-badge" style="display:none; background:#FFF3EB; border:1px solid #FFD4C2; padding:12px 16px; border-radius:var(--radius-md); margin-bottom:20px; font-size:0.9rem;">
+              <span>🍽️ <strong>Dine-In Mode:</strong> Items will be dispatched to <strong><span id="cart-bound-table">Table --</span></strong>.</span>
+              <a href="qr-tables.html" style="margin-left:10px; color:var(--primary-orange); text-decoration:underline;">Change Table</a>
+            </div>
+
+            <div id="cart-items-list">
+              <!-- Rendered via JS -->
+            </div>
+
+            <!-- Empty Cart Fallback -->
+            <div id="cart-empty-state" style="display:none; text-align:center; padding:50px 20px;">
+              <div style="font-size:3.5rem; margin-bottom:12px;">🛒</div>
+              <h3 style="font-size:1.35rem; color:var(--text-charcoal); margin-bottom:8px;">Your cart is empty</h3>
+              <p style="color:var(--text-muted); margin-bottom:24px;">Explore our signature Royal Thalis, Dum Biryanis, Butter Chicken and Kulhad Lassi.</p>
+              <a href="menu.html" class="btn btn-primary">Browse Digital Menu</a>
+            </div>
+          </div>
+
+          <!-- Smart Rule Recommendations -->
+          <div class="recommend-ribbon" id="cart-smart-upsells">
+            <h3 style="font-size:1.15rem; font-weight:700;">✨ Pair With Chef Recommends</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Complementary flavors chosen for your selection:</p>
+            <div class="rec-grid" id="cart-upsells-grid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Order Summary Sidebar -->
+        <div>
+          <div class="order-summary-box">
+            <h3 style="font-size:1.3rem; font-weight:700; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border-light);">Order Summary</h3>
+
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.95rem; color:var(--text-muted);">
+              <span>Dishes Subtotal (<span id="summary-items-count">0</span> items):</span>
+              <span style="font-weight:700; color:var(--text-charcoal);">₹<span id="summary-subtotal">0</span></span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.95rem; color:var(--text-muted);">
+              <span>Simulated GST (5%):</span>
+              <span style="font-weight:700; color:var(--text-charcoal);">₹<span id="summary-tax">0</span></span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.95rem; color:var(--text-muted);">
+              <span>Restaurant Service Charge:</span>
+              <span style="font-weight:700; color:var(--text-charcoal);">₹<span id="summary-service">0</span></span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin:20px 0; padding-top:16px; border-top:2px dashed var(--border-color); font-size:1.35rem; font-weight:800; color:var(--text-charcoal);">
+              <span>Total:</span>
+              <span style="color:var(--primary-orange);">₹<span id="summary-total">0</span></span>
+            </div>
+
+            <div style="background:var(--bg-cream); padding:14px; border-radius:var(--radius-md); margin-bottom:24px; font-size:0.85rem; color:var(--text-muted); display:flex; gap:10px; align-items:center;">
+              <span style="font-size:1.4rem;">⏱️</span>
+              <div>
+                <strong>Estimated Kitchen Prep Time:</strong>
+                <div id="summary-prep-time">~15-20 minutes</div>
+              </div>
+            </div>
+
+            <a href="checkout.html" id="proceed-to-checkout-btn" class="btn btn-primary" style="width:100%;">
+              <span>Proceed to Checkout</span> ➔
+            </a>
+            
+            <a href="menu.html" class="btn btn-outline" style="width:100%; margin-top:12px;">
+              Continue Adding Dishes
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 FOODZO Smart Dining System. Cart state saved in browser LocalStorage (₹ INR).</div>
+        <a href="javascript:void(0)" onclick="openStaffModal()" style="color:#BBB; font-size:0.8rem;">Manager Portal PIN 🔐</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCart();
+      window.addEventListener('foodzo-cart-updated', renderCart);
+    });
+
+    function renderCart() {
+      const cart = FoodzoDB.getCart();
+      const listContainer = document.getElementById('cart-items-list');
+      const emptyState = document.getElementById('cart-empty-state');
+      const checkoutBtn = document.getElementById('proceed-to-checkout-btn');
+      const tableBadge = document.getElementById('cart-table-badge');
+      const boundTableSpan = document.getElementById('cart-bound-table');
+
+      const activeTable = FoodzoDB.getTableSession();
+      if (activeTable && tableBadge && boundTableSpan) {
+        tableBadge.style.display = 'block';
+        boundTableSpan.textContent = `Table ${activeTable}`;
+      } else if (tableBadge) {
+        tableBadge.style.display = 'none';
+      }
+
+      if (cart.length === 0) {
+        listContainer.innerHTML = '';
+        emptyState.style.display = 'block';
+        checkoutBtn.classList.add('disabled');
+        checkoutBtn.style.pointerEvents = 'none';
+        checkoutBtn.style.opacity = '0.5';
+      } else {
+        emptyState.style.display = 'none';
+        checkoutBtn.classList.remove('disabled');
+        checkoutBtn.style.pointerEvents = 'auto';
+        checkoutBtn.style.opacity = '1';
+
+        listContainer.innerHTML = cart.map((item, idx) => `
+          <div class="cart-item-row">
+            <img src="${item.image}" alt="${item.name}" class="cart-item-img">
+            <div>
+              <div style="font-weight:700; font-size:1.05rem; color:var(--text-charcoal);">${item.name}</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">
+                Prep: ~${item.prepMinutes || 15} mins &bull; ₹${item.price} each
+              </div>
+              ${item.instructions ? `<div style="font-size:0.8rem; background:#FFF5EB; color:var(--primary-orange); padding:2px 8px; border-radius:4px; display:inline-block; margin-top:4px;">Note: "${item.instructions}"</div>` : ''}
+            </div>
+
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+              <div class="quantity-stepper">
+                <button onclick="changeQty('${item.id}', -1, '${item.instructions || ''}')">-</button>
+                <span>${item.quantity}</span>
+                <button onclick="changeQty('${item.id}', 1, '${item.instructions || ''}')">+</button>
+              </div>
+              <div style="font-weight:800; font-size:1.1rem; color:var(--text-charcoal);">
+                ₹${(item.price * item.quantity)}
+              </div>
+              <button onclick="removeItem('${item.id}', '${item.instructions || ''}')" style="font-size:0.78rem; color:#E63946; text-decoration:underline;">
+                Remove
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const totals = FoodzoDB.getCartTotals();
+      document.getElementById('summary-items-count').textContent = totals.totalItems;
+      document.getElementById('summary-subtotal').textContent = totals.subtotal;
+      document.getElementById('summary-tax').textContent = totals.tax;
+      document.getElementById('summary-service').textContent = totals.serviceCharge;
+      document.getElementById('summary-total').textContent = totals.total;
+      document.getElementById('summary-prep-time').textContent = totals.totalItems > 0 ? `~${totals.maxPrepMinutes} minutes` : '0 mins';
+
+      renderCartUpsells(cart);
+    }
+
+    function changeQty(id, delta, instructions) {
+      FoodzoDB.updateCartQuantity(id, delta, instructions);
+    }
+    window.changeQty = changeQty;
+
+    function removeItem(id, instructions) {
+      FoodzoDB.removeFromCart(id, instructions);
+      showToast('Item removed from cart.');
+    }
+    window.removeItem = removeItem;
+
+    function clearEntireCart() {
+      if (confirm('Are you sure you want to empty your cart?')) {
+        FoodzoDB.clearCart();
+        showToast('Cart cleared.');
+      }
+    }
+    window.clearEntireCart = clearEntireCart;
+
+    function renderCartUpsells(cart) {
+      const recs = FoodzoDB.getRecommendations(cart, 3);
+      const container = document.getElementById('cart-upsells-grid');
+      if (!container) return;
+
+      container.innerHTML = recs.map(r => `
+        <div class="rec-mini-card">
+          <img src="${r.image}" alt="${r.name}">
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:0.9rem;">${r.name}</div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">₹${r.price}</div>
+          </div>
+          <div class="card-action-btn-slot" data-item-id="${r.id}" data-btn-class="btn btn-outline btn-sm">
+            ${renderCardActionButton(r.id, 'btn btn-outline btn-sm')}
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
